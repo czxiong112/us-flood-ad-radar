@@ -15,7 +15,13 @@ if str(ROOT_DIR) not in sys.path:
 
 import pytest
 
-from src.ai_brief import BRIEF_JSON_SCHEMA, MAX_DISCUSSION_CHARS, generate_brief
+from src.ai_brief import (
+    BRIEF_JSON_SCHEMA,
+    FALLBACK_GEMINI_MODEL,
+    MAX_DISCUSSION_CHARS,
+    SYSTEM_INSTRUCTION,
+    generate_brief,
+)
 
 
 def _sample_profile() -> dict[str, Any]:
@@ -264,3 +270,93 @@ def test_generate_brief_fallbacks_when_google_genai_missing(
     assert res["source"] == "rules_fallback"
     assert "ImportError" in (res["fallback_reason"] or "")
     assert res["headline"] == scoring["rule_brief"]["headline"]
+
+
+def test_generate_brief_503_auto_fallback_to_flash_lite(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    called_models: list[str] = []
+
+    fallback_payload = {
+        "headline": "红灯警报：德州沿海黄金窗开启，分平台立即加投防汛品",
+        "ad_action": (
+            "Amazon SP / Walmart SP 无原生地域定向，请提全站总预算 +80% 与 Top-of-Search 竞价并核查 FBA 现货；"
+            "Google / Meta / DSP 定向 TX 与 FL 都市圈并调整 tROAS 目标。"
+        ),
+        "window_analysis": "主降水落在 Day 2-4，匹配 2 天妥投周期。",
+        "risk_notes": "核查 FBA 闭仓与库存天数，锁死 Repricer 遵守 10%-20% Price Gouging 红线，FBM 提前评估假期模式防 LSR 下跌。",
+        "noaa_highlights": [
+            "WPC Day 2 德州沿海 Moderate 强降雨风险",
+            "WPC 7天累计降水预计 127mm (5.0\")",
+            "NHC 监测墨西哥湾热带扰动增强",
+        ],
+    }
+
+    class FlakyClient:
+        class interactions:
+            @staticmethod
+            def create(**kwargs: Any) -> Any:
+                m = kwargs["model"]
+                called_models.append(m)
+                if m == "gemini-4-hydrogen":
+                    raise RuntimeError("503 UNAVAILABLE: model experiencing high demand")
+                return SimpleNamespace(output_text=json.dumps(fallback_payload, ensure_ascii=False))
+
+    res = generate_brief(
+        _sample_scoring_result(),
+        {"wpc_qpf": "Heavy rain"},
+        _sample_profile(),
+        api_key="key-123",
+        client_factory=lambda key: FlakyClient(),
+    )
+
+    assert FALLBACK_GEMINI_MODEL == "gemini-3.5-flash-lite"
+    assert called_models == ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]
+    assert res["source"] == "gemini"
+    assert res["model"] == "gemini-3.5-flash-lite"
+    assert res["fallback_reason"] is None
+    assert res["headline"] == fallback_payload["headline"]
+
+
+def test_generate_brief_non_transient_error_does_not_retry_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    called_models: list[str] = []
+
+    class BadOutputClient:
+        class interactions:
+            @staticmethod
+            def create(**kwargs: Any) -> Any:
+                called_models.append(kwargs["model"])
+                return SimpleNamespace(output_text="{broken json")
+
+    res = generate_brief(
+        _sample_scoring_result(),
+        {},
+        _sample_profile(),
+        api_key="key-123",
+        client_factory=lambda key: BadOutputClient(),
+    )
+
+    assert called_models == ["gemini-4-hydrogen"]
+    assert res["source"] == "rules_fallback"
+    assert res["model"] == "gemini-4-hydrogen"
+
+
+def test_prompt_and_schema_enforce_platform_routing_and_compliance() -> None:
+    assert "Amazon SP / Walmart SP" in SYSTEM_INSTRUCTION
+    assert "无原生州/邮编地域定向" in SYSTEM_INSTRUCTION
+    assert "Top-of-Search" in SYSTEM_INSTRUCTION
+    assert "Google / Meta / Amazon DSP" in SYSTEM_INSTRUCTION
+    assert "Price Gouging" in SYSTEM_INSTRUCTION
+    assert "Repricer" in SYSTEM_INSTRUCTION
+    assert "LSR" in SYSTEM_INSTRUCTION
+    assert set(BRIEF_JSON_SCHEMA["required"]) == {
+        "headline",
+        "ad_action",
+        "window_analysis",
+        "risk_notes",
+        "noaa_highlights",
+    }

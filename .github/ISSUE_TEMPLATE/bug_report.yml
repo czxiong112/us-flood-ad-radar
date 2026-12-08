@@ -1,0 +1,38 @@
+name: 🐛 Bug Report / 问题反馈
+description: Report a bug in NOAA fetching, scoring, notifications, or the web dashboard.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please **do NOT paste real `.env` secrets, SMTP passwords, API keys, or webhook tokens**.
+  - type: dropdown
+    id: deploy_mode
+    attributes:
+      label: Deployment Mode / 运行方式
+      options:
+        - GitHub Actions (Scheduled / Manual Workflow)
+        - Local Python CLI (`python -m src.main`)
+        - GitHub Pages Web Dashboard (`docs/`)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened? / 问题描述
+      description: Concisely describe the unexpected behavior and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: NOAA Error Log or Console Output / 报错日志
+      description: Paste sanitized console output or GitHub Actions logs (redact all tokens/webhooks/passwords).
+      render: shell
+  - type: textarea
+    id: environment
+    attributes:
+      label: Browser / OS / Screenshots / 浏览器与截图
+      description: Include browser version (if UI issue), OS/Python version, and drag-and-drop screenshots if helpful.

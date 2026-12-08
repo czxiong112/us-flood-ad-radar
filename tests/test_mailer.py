@@ -342,3 +342,122 @@ def test_state_and_history_persistence(tmp_path: Path) -> None:
     hist = load_history(history_file)
     assert len(hist["entries"]) == 3
     assert hist["entries"][-1]["ad_index"] == 99
+
+
+def test_build_subject_45_char_mobile_formula_no_double_brackets() -> None:
+    from src.mailer import _build_subject
+
+    doc = _sample_latest_doc(level="RED", ad_index=63)
+    doc["summary"]["affected_metros_count"] = 16
+    doc["metros"][0]["name_zh"] = "奥兰多都市圈"
+    diff = {"has_prev": True, "ad_index_delta": 18, "newly_entered": [{"id": "miami_fl", "name_zh": "迈阿密都市圈", "score": 65}]}
+
+    s_esc = _build_subject(doc, "escalated", diff=diff)
+    assert s_esc.startswith("🔴红灯升级 奥兰多等16城·指数63(↑+18)")
+    assert len(s_esc) <= 45
+
+    s_esc_nodelta = _build_subject(doc, "escalated", diff={"has_prev": False, "ad_index_delta": None})
+    assert "(↑+" not in s_esc_nodelta
+    assert "🔴红灯升级 奥兰多等16城·指数63 黄金窗加投" == s_esc_nodelta
+
+    doc_yellow = _sample_latest_doc(level="YELLOW", ad_index=42)
+    s_yellow = _build_subject(doc_yellow, "escalated", diff={"has_prev": True, "ad_index_delta": 12})
+    assert s_yellow.startswith("🟡黄灯升级")
+    assert "(↑+12)" in s_yellow
+
+    s_new = _build_subject(doc, "new_major_metro", diff=diff)
+    assert s_new.startswith("🟠新增大城 迈阿密入警·指数63(↑+18)")
+
+    s_cool = _build_subject(doc, "cooldown_refresh", diff={"has_prev": True, "ad_index_delta": 0})
+    assert s_cool.startswith("🔴持续红灯 16城受影响·指数63")
+
+    s_cool_y = _build_subject(doc_yellow, "cooldown_refresh")
+    assert s_cool_y.startswith("🟡持续预警")
+
+    doc_green = _sample_latest_doc(level="GREEN", ad_index=5, metros=[])
+    s_deesc = _build_subject(doc_green, "deescalated", diff={"has_prev": True, "ad_index_delta": -58})
+    assert s_deesc == "🟢风险解除 全美退回绿灯·指数5(↓-58) 回调防汛预算"
+
+    s_forced = _build_subject(doc, "forced", diff=diff)
+    assert s_forced.startswith("[测试]")
+
+    for subj in (s_esc, s_esc_nodelta, s_yellow, s_new, s_cool, s_cool_y, s_deesc, s_forced):
+        assert len(subj) <= 45
+        for forbidden in ("【【", "】】", "[[", "]]"):
+            assert forbidden not in subj
+
+
+def test_render_email_v2_cross_client_standards_and_4_quadrant_diff() -> None:
+    doc = _sample_latest_doc(level="RED", ad_index=84)
+    doc["metros"][0]["signals"] = [
+        {"source": "cpc_3_7", "label": "CPC Flood", "plain_zh": "未来3-7天高概率强降雨与河洪"},
+    ]
+    doc["source_health"] = [{"id": f"src_{i}", "ok": True} for i in range(17)]
+
+    prev_state = {
+        "last_level": "YELLOW",
+        "last_ad_index": 56,
+        "last_run_utc": "2026-09-14T18:00:00Z",
+        "last_metro_scores": {
+            "houston_tx": 57,
+            "tampa_fl": 48,
+        },
+    }
+
+    html_out = render_email_html(
+        doc,
+        "escalated",
+        dashboard_url="https://example.github.io/monitor/",
+        prev_state=prev_state,
+    )
+    text_out = render_email_text(
+        doc,
+        "escalated",
+        dashboard_url="https://example.github.io/monitor/",
+        prev_state=prev_state,
+    )
+
+    # Cross-client HTML standards
+    assert '<meta name="color-scheme" content="light dark"' in html_out
+    assert '<meta name="supported-color-schemes" content="light dark"' in html_out
+    assert "mso-hide:all" in html_out
+    assert "&#847;&zwnj;&nbsp;" in html_out
+    assert "<!--[if mso]>" in html_out
+    assert "v:roundrect" in html_out
+    assert "min-height:46px" in html_out
+    assert 'bgcolor="#F8FAFC"' in html_out
+    assert len(html_out.encode("utf-8")) < 80 * 1024
+
+    # Strictly zero forbidden CSS layout properties
+    lowered = html_out.lower()
+    assert "display:flex" not in lowered
+    assert "display: flex" not in lowered
+    assert "display:grid" not in lowered
+    assert "display: grid" not in lowered
+    assert "position:absolute" not in lowered
+    assert "position: absolute" not in lowered
+    assert "float:" not in lowered
+
+    # 4-Quadrant Diff + Plain-language signals + Platform Split + Guardrails + Health
+    assert "较上次通报变化" in html_out
+    assert "🆕 新入雷达" in html_out
+    assert "🔺 风险升级" in html_out
+    assert "⬇️ 已降温可回调预算" in html_out
+    assert "▲+28" in html_out
+    assert "▲+31" in html_out
+    assert "未来3-7天高概率强降雨与河洪" in html_out
+    assert "Amazon SP / Walmart SP" in html_out
+    assert "Google / Meta / Walmart Display / DSP" in html_out
+    assert "Repricer" in html_out
+    assert "FBM" in html_out and "LSR" in html_out
+    assert "NOAA 官方源 17/17 正常" in html_out
+
+    # Synced plain text checks
+    assert "=== 较上次变化 (DIFF) ===" in text_out
+    assert "新入雷达" in text_out
+    assert "风险升级" in text_out
+    assert "已降温可回调预算" in text_out
+    assert "Amazon SP / Walmart SP" in text_out
+    assert "Price Gouging" in text_out
+    assert "NOAA 官方源 17/17 正常" in text_out
+

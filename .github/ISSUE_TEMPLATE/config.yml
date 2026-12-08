@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📚 README & Deployment Guide / 部署与使用文档
+    url: https://github.com/
+    about: Check README.md first for NOAA sources, GitHub Pages deployment, and multi-channel notification setup.
+  - name: 💬 Questions & Ideas / 问答与讨论
+    url: https://github.com/
+    about: Use GitHub Discussions (or open a Feature Request) for e-commerce strategy ideas and setup questions.

@@ -6,6 +6,7 @@ import argparse
 import inspect
 import json
 import os
+import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Sequence
@@ -18,13 +19,17 @@ from src.config.settings import (
     load_metros,
     load_profile,
 )
-from src.mailer import render_email_html, send_alert_email, should_send_email
-from src.state import append_history, load_state, save_state
-
-DEFAULT_PREVIEW_PATH = (
-    r"C:\Users\Administrator\.gemini\antigravity\brain\472eb63b-8554-42cd-8bb4-47b6e3096bcc"
-    r"\scratch\email_preview.html"
+from src.mailer import render_email_html, render_email_text, should_send_email
+from src.notify import AlertPayload, NotificationDispatcher
+from src.state import (
+    annotate_metros_with_diff,
+    append_history,
+    compute_state_diff,
+    load_state,
+    save_state,
 )
+
+DEFAULT_PREVIEW_PATH = Path("scratch") / "email_preview.html"
 
 OFFICIAL_LINKS: list[dict[str, str]] = [
     {
@@ -139,9 +144,45 @@ def _call_build_geojson(raw_data: dict[str, Any], scoring_result: dict[str, Any]
     return build_web_layers_geojson(raw_data)
 
 
-def _write_json(path: Path, payload: dict[str, Any]) -> None:
+def _write_json(path: Path, payload: dict[str, Any], *, compact: bool = False) -> None:
+    """Write UTF-8 JSON file, using compact separators when compact=True."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if compact:
+        content = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    else:
+        content = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    path.write_text(content, encoding="utf-8")
+
+
+def _env_truthy(name: str) -> bool:
+    """Return True if environment variable is set to a truthy value."""
+    return os.getenv(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _check_gha_cron_keepalive() -> None:
+    """Emit a GitHub Actions notice when repo approaches the 60-day cron auto-disable window."""
+    if os.getenv("GITHUB_ACTIONS", "").strip().lower() != "true":
+        return
+    try:
+        proc = subprocess.run(
+            ["git", "log", "-1", "--format=%ct"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if proc.returncode != 0:
+            return
+        last_commit_ts = int(proc.stdout.strip())
+        age_days = (datetime.now(timezone.utc).timestamp() - last_commit_ts) / 86400.0
+        if age_days >= 50.0:
+            print(
+                f"::notice title=GitHub Actions Cron Keepalive::Last commit on main was "
+                f"{int(age_days)} days ago. GitHub disables scheduled workflows after 60 days "
+                f"of repository inactivity; push a small commit or re-enable the workflow soon."
+            )
+    except Exception:
+        return
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -152,16 +193,18 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--dry-run-email",
         action="store_true",
-        help="Skip real SMTP sending and write HTML preview to --preview-path.",
+        help="Skip real notification sending and write HTML preview to --preview-path.",
     )
     parser.add_argument(
         "--force-email",
+        "--force-notify",
+        dest="force_email",
         action="store_true",
-        help="Ignore Strategy A debouncing/cooldown and force email trigger.",
+        help="Ignore Strategy A debouncing/cooldown and force notification trigger.",
     )
     parser.add_argument(
         "--preview-path",
-        default=DEFAULT_PREVIEW_PATH,
+        default=str(DEFAULT_PREVIEW_PATH),
         help="Output path for dry-run email HTML preview.",
     )
     return parser.parse_args(argv)
@@ -173,8 +216,9 @@ def run_pipeline(
     force_email: bool = False,
     preview_path: str | Path = DEFAULT_PREVIEW_PATH,
 ) -> dict[str, Any]:
-    """Execute full NOAA fetch -> scoring -> Gemini brief -> publish -> email -> state flow."""
+    """Execute full NOAA fetch -> scoring -> diff -> Gemini brief -> publish -> notify -> state flow."""
     load_dotenv()
+    _check_gha_cron_keepalive()
     profile = load_profile()
     metros = load_metros()
     prev_state = load_state(STATE_FILE)
@@ -196,14 +240,18 @@ def run_pipeline(
         ai_brief=ai_brief,
     )
 
+    # Compute run-over-run diff and annotate metros BEFORE publishing or notifying
+    diff = compute_state_diff(latest_doc, prev_state)
+    annotate_metros_with_diff(latest_doc.get("metros") or [], diff)
+    latest_doc["diff"] = diff
+
     DOCS_DATA_DIR.mkdir(parents=True, exist_ok=True)
-    _write_json(DOCS_DATA_DIR / "latest.json", latest_doc)
+    _write_json(DOCS_DATA_DIR / "latest.json", latest_doc, compact=True)
     append_history(latest_doc, DOCS_DATA_DIR / "history.json")
     layers_geojson = _call_build_geojson(raw_data, scoring_result)
-    _write_json(DOCS_DATA_DIR / "layers.geojson", layers_geojson)
+    _write_json(DOCS_DATA_DIR / "layers.geojson", layers_geojson, compact=True)
 
-    env_force = os.getenv("FORCE_EMAIL", "").strip().lower() in {"1", "true", "yes", "on"}
-    effective_force = force_email or env_force
+    effective_force = force_email or _env_truthy("FORCE_EMAIL") or _env_truthy("FORCE_NOTIFY")
     should_send, reason = should_send_email(
         latest_doc,
         prev_state,
@@ -213,14 +261,19 @@ def run_pipeline(
 
     dashboard_url = os.getenv("DASHBOARD_URL", "").strip()
     last_email_at = prev_state.get("last_email_at")
-    email_result: dict[str, Any]
+    notify_result: dict[str, Any]
 
     if dry_run_email:
         preview_target = Path(preview_path)
         preview_target.parent.mkdir(parents=True, exist_ok=True)
-        html_content = render_email_html(latest_doc, reason, dashboard_url=dashboard_url)
+        html_content = render_email_html(
+            latest_doc,
+            reason,
+            dashboard_url=dashboard_url,
+            diff=diff,
+        )
         preview_target.write_text(html_content, encoding="utf-8")
-        email_result = {
+        notify_result = {
             "sent": False,
             "dry_run": True,
             "should_send": should_send,
@@ -232,34 +285,81 @@ def run_pipeline(
             f"reason={reason}, preview_saved={preview_target}"
         )
     elif should_send:
-        email_result = send_alert_email(latest_doc, reason)
-        email_result["should_send"] = True
-        if email_result.get("sent"):
+        html_body = render_email_html(
+            latest_doc,
+            reason,
+            dashboard_url=dashboard_url,
+            diff=diff,
+        )
+        text_body = render_email_text(
+            latest_doc,
+            reason,
+            dashboard_url=dashboard_url,
+            diff=diff,
+        )
+        payload = AlertPayload.from_latest_doc(
+            latest_doc,
+            reason,
+            dashboard_url=dashboard_url,
+            diff=diff,
+            html_body=html_body,
+            text_body=text_body,
+        )
+        notify_result = NotificationDispatcher().dispatch(payload)
+        notify_result["should_send"] = True
+        notify_result["reason"] = reason
+
+        configured_count = int(notify_result.get("configured_count") or 0)
+        sent_count = int(notify_result.get("sent_count") or 0)
+        channel_results = notify_result.get("results") or []
+
+        if configured_count == 0:
+            print("[Notify Skipped] No notification channel configured; dashboard updated cleanly.")
+        elif notify_result.get("sent"):
             last_email_at = latest_doc["generated_at_utc"]
-            print(f"[Email Sent] reason={reason}, recipients={email_result.get('recipients')}")
+            ok_channels = [str(r.get("channel")) for r in channel_results if r.get("sent")]
+            fail_channels = [str(r.get("channel")) for r in channel_results if not r.get("sent")]
+            msg = f"[Notify Sent] reason={reason}, sent={sent_count}/{configured_count}, channels={ok_channels}"
+            if fail_channels:
+                msg += f", failed={fail_channels}"
+            print(msg)
         else:
-            print(f"[Email Skipped/Failed] reason={reason}, error={email_result.get('error')}")
+            fail_summary = [
+                f"{r.get('channel')}(status={r.get('status_code')})"
+                for r in channel_results
+            ]
+            print(
+                f"[Notify Failed] reason={reason}, sent=0/{configured_count}, "
+                f"channels={fail_summary}"
+            )
     else:
-        email_result = {"sent": False, "should_send": False, "reason": reason}
-        print(f"[Email Debounced] reason={reason}")
+        notify_result = {"sent": False, "should_send": False, "reason": reason}
+        print(f"[Notify Debounced] reason={reason}")
 
     top_affected_ids = [
         str(m.get("id"))
         for m in (latest_doc.get("metros") or [])
         if isinstance(m, dict) and float(m.get("score") or 0) > 0 and m.get("id")
     ]
+    last_metro_scores = {
+        str(m["id"]): int(round(float(m.get("score") or 0)))
+        for m in (latest_doc.get("metros") or [])
+        if isinstance(m, dict) and m.get("id")
+    }
     new_state = {
         "last_level": str((latest_doc.get("signal") or {}).get("level") or "GREEN"),
         "last_email_at": last_email_at,
         "last_top_metros": top_affected_ids,
         "last_ad_index": int((latest_doc.get("signal") or {}).get("ad_index") or 0),
         "last_run_utc": latest_doc["generated_at_utc"],
+        "last_metro_scores": last_metro_scores,
     }
     save_state(new_state, STATE_FILE)
 
     return {
         "latest_doc": latest_doc,
-        "email_result": email_result,
+        "email_result": notify_result,
+        "notify_result": notify_result,
         "state": new_state,
     }
 

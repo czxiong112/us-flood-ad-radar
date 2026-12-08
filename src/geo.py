@@ -8,7 +8,13 @@ from typing import Any
 
 _EPS = 1e-9
 _MAX_RING_POINTS = 250
-_MAX_WEB_GEOJSON_BYTES = 1_500_000
+_MAX_WEB_GEOJSON_BYTES = 200_000
+_DEFAULT_DP_EPSILON = 0.02
+_DEFAULT_COORD_DECIMALS = 3
+_DEFAULT_MIN_RING_AREA = 0.005
+_FALLBACK_DP_EPSILON = 0.04
+_FALLBACK_COORD_DECIMALS = 2
+_FALLBACK_MIN_RING_AREA = 0.01
 
 
 def _point_on_segment(
@@ -151,80 +157,213 @@ def metro_hits_geometry(
     return False
 
 
-def _round_point(pt: list[float]) -> list[float]:
-    """Round a [lon, lat, ...] coordinate to 3 decimal places."""
-    return [round(float(pt[0]), 3), round(float(pt[1]), 3)]
-
-
-def _simplify_ring(ring: list[list[float]], max_points: int = _MAX_RING_POINTS) -> list[list[float]]:
-    """Round coordinates to 3 decimals and uniformly thin rings > max_points."""
-    pts = [_round_point(pt) for pt in ring if len(pt) >= 2]
-    if not pts:
-        return []
-    if len(pts) > max_points:
-        step = max(2, math.ceil((len(pts) - 1) / (max_points - 1)))
-        sampled = pts[:-1:step]
-        if sampled[-1] != pts[0]:
-            sampled.append(pts[0])
-        else:
-            sampled.append(pts[-1])
-        pts = sampled
-    elif len(pts) >= 3 and pts[0] != pts[-1]:
-        pts.append(pts[0])
-    return pts
-
-
-def _simplify_line(line: list[list[float]], max_points: int = _MAX_RING_POINTS) -> list[list[float]]:
-    """Round coordinates to 3 decimals and uniformly thin LineStrings > max_points."""
-    pts = [_round_point(pt) for pt in line if len(pt) >= 2]
-    if len(pts) <= max_points:
+def douglas_peucker(points: list[list[float]], epsilon: float) -> list[list[float]]:
+    """Pure-Python iterative Ramer-Douglas-Peucker polyline simplification."""
+    pts = [[float(p[0]), float(p[1])] for p in points if len(p) >= 2]
+    n = len(pts)
+    if n <= 2 or epsilon <= 0:
         return pts
-    step = max(2, math.ceil((len(pts) - 1) / (max_points - 1)))
-    sampled = pts[:-1:step]
-    if sampled[-1] != pts[-1]:
-        sampled.append(pts[-1])
-    return sampled
+
+    eps_sq = float(epsilon) * float(epsilon)
+    keep = [False] * n
+    keep[0] = True
+    keep[-1] = True
+
+    stack: list[tuple[int, int]] = [(0, n - 1)]
+    while stack:
+        start, end = stack.pop()
+        if end - start <= 1:
+            continue
+
+        x1, y1 = pts[start]
+        x2, y2 = pts[end]
+        dx = x2 - x1
+        dy = y2 - y1
+        len_sq = dx * dx + dy * dy
+
+        max_dist_sq = -1.0
+        max_idx = -1
+
+        if len_sq <= 0.0:
+            for idx in range(start + 1, end):
+                px, py = pts[idx]
+                dist_sq = (px - x1) * (px - x1) + (py - y1) * (py - y1)
+                if dist_sq > max_dist_sq:
+                    max_dist_sq = dist_sq
+                    max_idx = idx
+        else:
+            for idx in range(start + 1, end):
+                px, py = pts[idx]
+                cross = (px - x1) * dy - (py - y1) * dx
+                dist_sq = (cross * cross) / len_sq
+                if dist_sq > max_dist_sq:
+                    max_dist_sq = dist_sq
+                    max_idx = idx
+
+        if max_idx != -1 and max_dist_sq > eps_sq:
+            keep[max_idx] = True
+            stack.append((start, max_idx))
+            stack.append((max_idx, end))
+
+    return [pts[i] for i in range(n) if keep[i]]
+
+
+def ring_area_deg2(ring: list[list[float]]) -> float:
+    """Compute unsigned polygon ring area in square degrees via the shoelace formula."""
+    if not ring or len(ring) < 3:
+        return 0.0
+    area2 = 0.0
+    n = len(ring)
+    for i in range(n):
+        p1 = ring[i]
+        p2 = ring[(i + 1) % n]
+        if len(p1) < 2 or len(p2) < 2:
+            continue
+        area2 += float(p1[0]) * float(p2[1]) - float(p2[0]) * float(p1[1])
+    return abs(area2) * 0.5
+
+
+def _round_point(pt: list[float], decimals: int = _DEFAULT_COORD_DECIMALS) -> list[float]:
+    """Round a [lon, lat, ...] coordinate to the requested decimal places."""
+    return [round(float(pt[0]), decimals), round(float(pt[1]), decimals)]
+
+
+def _simplify_ring(
+    ring: list[list[float]],
+    epsilon: float = _DEFAULT_DP_EPSILON,
+    decimals: int = _DEFAULT_COORD_DECIMALS,
+    min_area: float = _DEFAULT_MIN_RING_AREA,
+) -> list[list[float]] | None:
+    """Filter tiny sliver rings, apply Douglas-Peucker, and round coordinates."""
+    if not ring or len(ring) < 3:
+        return None
+    if min_area > 0 and ring_area_deg2(ring) < min_area:
+        return None
+
+    pts = [[float(pt[0]), float(pt[1])] for pt in ring if len(pt) >= 2]
+    if len(pts) < 3:
+        return None
+    if pts[0] != pts[-1]:
+        pts.append(pts[0])
+
+    simplified = douglas_peucker(pts, epsilon)
+    rounded: list[list[float]] = []
+    for pt in simplified:
+        rp = [round(pt[0], decimals), round(pt[1], decimals)]
+        if not rounded or rounded[-1] != rp:
+            rounded.append(rp)
+
+    if len(rounded) >= 3 and rounded[0] != rounded[-1]:
+        rounded.append(rounded[0])
+
+    if len(rounded) < 4:
+        return None
+    if min_area > 0 and ring_area_deg2(rounded) < min_area:
+        return None
+    return rounded
+
+
+def _simplify_polygon_coords(
+    poly_coords: list,
+    epsilon: float = _DEFAULT_DP_EPSILON,
+    decimals: int = _DEFAULT_COORD_DECIMALS,
+    min_area: float = _DEFAULT_MIN_RING_AREA,
+) -> list[list[list[float]]] | None:
+    """Simplify a Polygon's exterior ring and filter tiny holes."""
+    if not poly_coords:
+        return None
+    exterior = _simplify_ring(
+        poly_coords[0],
+        epsilon=epsilon,
+        decimals=decimals,
+        min_area=min_area,
+    )
+    if exterior is None:
+        return None
+
+    rings = [exterior]
+    for hole in poly_coords[1:]:
+        simplified_hole = _simplify_ring(
+            hole,
+            epsilon=epsilon,
+            decimals=decimals,
+            min_area=min_area,
+        )
+        if simplified_hole is not None:
+            rings.append(simplified_hole)
+    return rings
+
+
+def _simplify_line(
+    line: list[list[float]],
+    epsilon: float = _DEFAULT_DP_EPSILON,
+    decimals: int = _DEFAULT_COORD_DECIMALS,
+) -> list[list[float]] | None:
+    """Apply Douglas-Peucker and coordinate rounding to a LineString."""
+    pts = [[float(pt[0]), float(pt[1])] for pt in line if len(pt) >= 2]
+    if len(pts) < 2:
+        return None
+    simplified = douglas_peucker(pts, epsilon)
+    rounded: list[list[float]] = []
+    for pt in simplified:
+        rp = [round(pt[0], decimals), round(pt[1], decimals)]
+        if not rounded or rounded[-1] != rp:
+            rounded.append(rp)
+    if len(rounded) < 2:
+        return None
+    return rounded
 
 
 def _simplify_geometry(
     geometry: dict[str, Any] | None,
-    max_points: int = _MAX_RING_POINTS,
+    epsilon: float = _DEFAULT_DP_EPSILON,
+    decimals: int = _DEFAULT_COORD_DECIMALS,
+    min_area: float = _DEFAULT_MIN_RING_AREA,
 ) -> dict[str, Any] | None:
-    """Round coordinates and thin dense rings in any GeoJSON geometry."""
+    """Apply Douglas-Peucker simplification, sliver filtering, and rounding to GeoJSON geometry."""
     if not geometry:
         return None
     gtype = geometry.get("type")
     coords = geometry.get("coordinates")
 
     if gtype == "Point":
-        return {"type": "Point", "coordinates": _round_point(coords)} if coords else None
+        return {"type": "Point", "coordinates": _round_point(coords, decimals)} if coords else None
     if gtype == "MultiPoint":
-        return {"type": "MultiPoint", "coordinates": [_round_point(p) for p in (coords or [])]}
+        pts = [_round_point(p, decimals) for p in (coords or []) if len(p) >= 2]
+        return {"type": "MultiPoint", "coordinates": pts} if pts else None
     if gtype == "LineString":
-        return {"type": "LineString", "coordinates": _simplify_line(coords or [], max_points)}
+        line = _simplify_line(coords or [], epsilon=epsilon, decimals=decimals)
+        return {"type": "LineString", "coordinates": line} if line else None
     if gtype == "MultiLineString":
-        return {
-            "type": "MultiLineString",
-            "coordinates": [_simplify_line(line, max_points) for line in (coords or [])],
-        }
+        lines = [
+            line
+            for line in (_simplify_line(raw_line, epsilon=epsilon, decimals=decimals) for raw_line in (coords or []))
+            if line is not None
+        ]
+        return {"type": "MultiLineString", "coordinates": lines} if lines else None
     if gtype == "Polygon":
-        return {
-            "type": "Polygon",
-            "coordinates": [_simplify_ring(ring, max_points) for ring in (coords or []) if len(ring) >= 3],
-        }
+        rings = _simplify_polygon_coords(coords or [], epsilon=epsilon, decimals=decimals, min_area=min_area)
+        return {"type": "Polygon", "coordinates": rings} if rings else None
     if gtype == "MultiPolygon":
-        polys = []
-        for poly in coords or []:
-            rings = [_simplify_ring(ring, max_points) for ring in poly if len(ring) >= 3]
-            if rings:
-                polys.append(rings)
-        return {"type": "MultiPolygon", "coordinates": polys}
+        polys = [
+            rings
+            for rings in (
+                _simplify_polygon_coords(poly, epsilon=epsilon, decimals=decimals, min_area=min_area)
+                for poly in (coords or [])
+            )
+            if rings is not None
+        ]
+        return {"type": "MultiPolygon", "coordinates": polys} if polys else None
     if gtype == "GeometryCollection":
         geoms = [
-            g for g in (_simplify_geometry(sub, max_points) for sub in geometry.get("geometries") or [])
+            g
+            for g in (
+                _simplify_geometry(sub, epsilon=epsilon, decimals=decimals, min_area=min_area)
+                for sub in (geometry.get("geometries") or [])
+            )
             if g is not None
         ]
-        return {"type": "GeometryCollection", "geometries": geoms}
+        return {"type": "GeometryCollection", "geometries": geoms} if geoms else None
     return None
 
 
@@ -259,10 +398,17 @@ def _extract_dn(props: dict[str, Any]) -> int:
 def _make_feature(
     geometry: dict[str, Any] | None,
     properties: dict[str, Any],
-    max_points: int = _MAX_RING_POINTS,
+    epsilon: float = _DEFAULT_DP_EPSILON,
+    decimals: int = _DEFAULT_COORD_DECIMALS,
+    min_area: float = _DEFAULT_MIN_RING_AREA,
 ) -> dict[str, Any] | None:
-    """Build a simplified GeoJSON Feature or return None if geometry is missing."""
-    simplified = _simplify_geometry(geometry, max_points=max_points)
+    """Build a simplified GeoJSON Feature or return None if geometry is missing/filtered."""
+    simplified = _simplify_geometry(
+        geometry,
+        epsilon=epsilon,
+        decimals=decimals,
+        min_area=min_area,
+    )
     if not simplified:
         return None
     return {
@@ -272,12 +418,23 @@ def _make_feature(
     }
 
 
-def _collect_web_features(raw_data: dict[str, Any], max_points: int = _MAX_RING_POINTS) -> list[dict[str, Any]]:
+def _collect_web_features(
+    raw_data: dict[str, Any],
+    epsilon: float = _DEFAULT_DP_EPSILON,
+    decimals: int = _DEFAULT_COORD_DECIMALS,
+    min_area: float = _DEFAULT_MIN_RING_AREA,
+) -> list[dict[str, Any]]:
     """Collect and normalize all web map features from raw NOAA data."""
     features: list[dict[str, Any]] = []
 
     def add_feature(geom: dict[str, Any] | None, props: dict[str, Any]) -> None:
-        feat = _make_feature(geom, props, max_points=max_points)
+        feat = _make_feature(
+            geom,
+            props,
+            epsilon=epsilon,
+            decimals=decimals,
+            min_area=min_area,
+        )
         if feat is not None:
             features.append(feat)
 
@@ -395,14 +552,28 @@ def _collect_web_features(raw_data: dict[str, Any], max_points: int = _MAX_RING_
 
 
 def build_web_layers_geojson(raw_data: dict[str, Any]) -> dict[str, Any]:
-    """Build lightweight GeoJSON FeatureCollection for frontend Leaflet rendering."""
-    features = _collect_web_features(raw_data, max_points=_MAX_RING_POINTS)
+    """Build lightweight GeoJSON FeatureCollection for frontend Leaflet rendering.
+
+    Pass 1 uses Douglas-Peucker epsilon=0.02 deg, 3 decimal places, and filters
+    sliver rings < 0.005 deg^2. If compact UTF-8 JSON exceeds 200 KB, a fallback
+    Pass 2 runs with epsilon=0.04 deg, 2 decimal places, and min_area=0.01 deg^2.
+    """
+    features = _collect_web_features(
+        raw_data,
+        epsilon=_DEFAULT_DP_EPSILON,
+        decimals=_DEFAULT_COORD_DECIMALS,
+        min_area=_DEFAULT_MIN_RING_AREA,
+    )
     fc: dict[str, Any] = {"type": "FeatureCollection", "features": features}
 
-    # Safeguard against > 1.5 MB payload during extreme nationwide outbreaks
     encoded = json.dumps(fc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     if len(encoded) > _MAX_WEB_GEOJSON_BYTES:
-        features = _collect_web_features(raw_data, max_points=90)
+        features = _collect_web_features(
+            raw_data,
+            epsilon=_FALLBACK_DP_EPSILON,
+            decimals=_FALLBACK_COORD_DECIMALS,
+            min_area=_FALLBACK_MIN_RING_AREA,
+        )
         fc = {"type": "FeatureCollection", "features": features}
 
     return fc

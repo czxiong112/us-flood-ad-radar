@@ -23,6 +23,97 @@ _SIGNAL_LABEL_ZH = {
     "RED": "红灯 · 黄金窗口高危冲击",
 }
 
+_DEFAULT_PRICE_GOUGING_RULE = (
+    "州紧急状态期间多数州法定涨价红线为 10%–20%，请立即检查自动调价器 (Repricer) 上限并锁死历史稳定售价，"
+    "防范 Amazon / Walmart 批量下架及账号申诉移交州总检察长。"
+)
+_DEFAULT_FBM_LSR_GUARD = (
+    "自发货 (FBM) 卖家若主仓位于预警核心区，请提前评估承运商延误并及时开启假期模式或延长备货时间，"
+    "防范迟发率 (LSR) 暴跌。"
+)
+
+
+def inches_to_dual_str(inches: float) -> str:
+    """Format rainfall in dual metric/imperial units, e.g. 2.5 -> '64mm (2.5\")'."""
+    mm = int(math.floor(float(inches) * 25.4 + 0.5))
+    return f'{mm}mm ({float(inches):.1f}")'
+
+
+def translate_signal_hazsimp(
+    source: str,
+    *,
+    dn: int = 0,
+    day: int | None = None,
+    in_golden_window: bool = False,
+    eff_golden_start: int = 2,
+    qpf_inches: float = 0.0,
+    prob_pct: int = 0,
+    points: float = 0.0,
+    event: str = "",
+    label: str = "",
+    is_tail_event: bool = False,
+) -> tuple[str, str]:
+    """Translate raw NOAA technical signal into NWS HazSimp plain Chinese + action_hint."""
+    if source == "wpc_ero":
+        ero_plain = {
+            1: "零星强降雨与局部积水风险 (1级 · ≥5%)",
+            2: "局部强降雨与城市内涝风险 (2级 · ≥15%)",
+            3: "大范围山洪与内涝高危 (3级 · ≥40%)",
+            4: "极端灾难性洪涝 (4级 · ≥70%)",
+        }.get(dn, f"强降雨洪涝风险 ({dn}级)")
+        if day is not None and day < eff_golden_start and not in_golden_window:
+            return f"{ero_plain}（Day {day} 临灾期，快递难赶上峰值）", "临灾防空烧"
+        if in_golden_window and dn >= 2:
+            return ero_plain, "黄金窗加投"
+        return ero_plain, "提前备货/调价"
+
+    if source == "wpc_qpf_7d":
+        dual = inches_to_dual_str(qpf_inches)
+        if qpf_inches >= 5.0:
+            return f"未来7天极端累计强降雨 {dual}，极易引发大范围城市内涝与倒灌", "黄金窗加投"
+        if qpf_inches >= 3.0:
+            return f"未来7天显著累计降雨 {dual}，低洼社区与地下室防汛需求抬升", "黄金窗加投"
+        return f"未来7天累计降雨 {dual}，局部排水承压，建议提前核查备货", "提前备货/调价"
+
+    if source == "nhc_cone":
+        return (
+            "飓风核心路径概率区（仅占风眼67%概率，锥外数百公里仍可爆发强暴雨与风暴潮）",
+            "黄金窗加投",
+        )
+
+    if source == "nhc_dev_7d":
+        hint = "提前备货/调价" if prob_pct >= 40 else "仅核查补货"
+        return (
+            f"未来7天热带气旋潜在生成区（生成概率 {prob_pct}%），提前锁定防汛词包与库存",
+            hint,
+        )
+
+    if source == "cpc_3_7":
+        if points >= 45:
+            return "未来3–7天大范围强降水与洪涝高发倾向，正处快递可妥投的黄金蓄势期", "黄金窗加投"
+        return "未来3–7天偏强降水信号，局部低洼区存在积水内涝风险", "提前备货/调价"
+
+    if source == "cpc_8_14":
+        return "未来8–14天远期强降水雷达信号，尚早于放量投放期，优先核查 FBA/WFS 补货", "仅核查补货"
+
+    if source == "river_flood":
+        hint = "黄金窗加投" if points >= 35 else "提前备货/调价"
+        return "未来5天显著河流洪水与漫堤风险，沿岸社区与地下室防洪需求升温", hint
+
+    if source == "nws_alerts":
+        low = event.lower()
+        if "flood watch" in low:
+            return "蓄势待发预警 (12–48h)：灾前可妥投，黄金加投信号", "黄金窗加投"
+        if "flood warning" in low or is_tail_event:
+            return "正在发生警报 (0–12h)：临灾红线期，谨防尾声空烧", "临灾防空烧"
+        if "hurricane watch" in low or "tropical storm watch" in low:
+            return "热带风暴/飓风蓄势预警 (36–48h)：灾前可妥投，黄金加投信号", "黄金窗加投"
+        if "hurricane warning" in low or "tropical storm warning" in low:
+            return "热带风暴/飓风正在逼近警报 (0–36h)：临灾红线期，严控履约与空烧风险", "临灾防空烧"
+        return f"NWS 官方气象警报：{event or label}", ("黄金窗加投" if in_golden_window else "临灾防空烧")
+
+    return label or source, ("黄金窗加投" if in_golden_window else "仅核查补货")
+
 
 def _level_from_score(score: int | float) -> str:
     """Convert numeric 0-100 risk score to GREEN / YELLOW / RED."""
@@ -219,12 +310,22 @@ def _evaluate_single_metro(
                 in_golden = False
             weighted = round(base_pts * weight, 2)
             ero_weighted_best = max(ero_weighted_best, weighted)
+            plain_zh, action_hint = translate_signal_hazsimp(
+                "wpc_ero",
+                dn=best_dn_for_day,
+                day=day,
+                in_golden_window=in_golden,
+                eff_golden_start=eff_golden_start,
+                points=weighted,
+            )
             signals.append(
                 {
                     "source": "wpc_ero",
                     "day": day,
                     "dn": best_dn_for_day,
                     "label": f"WPC ERO Day {day} {_ERO_DN_ZH.get(best_dn_for_day, '')}".strip(),
+                    "plain_zh": plain_zh,
+                    "action_hint": action_hint,
                     "points": weighted,
                     "in_golden_window": in_golden,
                 }
@@ -241,10 +342,18 @@ def _evaluate_single_metro(
         if metro_hits_geometry(metro, feat.get("geometry")):
             pts, label = _score_nhc_cone(feat.get("properties") or {})
             nhc_cone_best = max(nhc_cone_best, pts)
+            plain_zh, action_hint = translate_signal_hazsimp(
+                "nhc_cone",
+                label=label,
+                points=pts,
+                in_golden_window=True,
+            )
             signals.append(
                 {
                     "source": "nhc_cone",
                     "label": label,
+                    "plain_zh": plain_zh,
+                    "action_hint": action_hint,
                     "points": pts,
                     "in_golden_window": True,
                 }
@@ -255,12 +364,23 @@ def _evaluate_single_metro(
     nhc_dev_best = 0
     for feat in nhc.get("dev_7d_features") or []:
         if metro_hits_geometry(metro, feat.get("geometry")):
-            pts, label = _score_nhc_dev7d(feat.get("properties") or {})
+            props = feat.get("properties") or {}
+            pts, label = _score_nhc_dev7d(props)
+            pct = _parse_prob_pct(props)
             nhc_dev_best = max(nhc_dev_best, pts)
+            plain_zh, action_hint = translate_signal_hazsimp(
+                "nhc_dev_7d",
+                label=label,
+                prob_pct=pct,
+                points=pts,
+                in_golden_window=True,
+            )
             signals.append(
                 {
                     "source": "nhc_dev_7d",
                     "label": label,
+                    "plain_zh": plain_zh,
+                    "action_hint": action_hint,
                     "points": pts,
                     "in_golden_window": True,
                 }
@@ -274,10 +394,18 @@ def _evaluate_single_metro(
         if metro_hits_geometry(metro, feat.get("geometry")):
             pts, label = _score_cpc_3_7(feat.get("properties") or {})
             cpc_3_7_best = max(cpc_3_7_best, pts)
+            plain_zh, action_hint = translate_signal_hazsimp(
+                "cpc_3_7",
+                label=label,
+                points=pts,
+                in_golden_window=True,
+            )
             signals.append(
                 {
                     "source": "cpc_3_7",
                     "label": label,
+                    "plain_zh": plain_zh,
+                    "action_hint": action_hint,
                     "points": pts,
                     "in_golden_window": True,
                 }
@@ -292,10 +420,18 @@ def _evaluate_single_metro(
             props = feat.get("properties") or {}
             label_text = str(props.get("label") or "Heavy Precipitation").strip()
             cpc_8_14_best = max(cpc_8_14_best, 15)
+            plain_zh, action_hint = translate_signal_hazsimp(
+                "cpc_8_14",
+                label=label_text,
+                points=15,
+                in_golden_window=False,
+            )
             signals.append(
                 {
                     "source": "cpc_8_14",
                     "label": f"CPC 8-14天: {label_text}",
+                    "plain_zh": plain_zh,
+                    "action_hint": action_hint,
                     "points": 15,
                     "in_golden_window": False,
                 }
@@ -309,10 +445,18 @@ def _evaluate_single_metro(
         if metro_hits_geometry(metro, feat.get("geometry")):
             pts, label = _score_river_flood(feat.get("properties") or {})
             river_best = max(river_best, pts)
+            plain_zh, action_hint = translate_signal_hazsimp(
+                "river_flood",
+                label=label,
+                points=pts,
+                in_golden_window=True,
+            )
             signals.append(
                 {
                     "source": "river_flood",
                     "label": label,
+                    "plain_zh": plain_zh,
+                    "action_hint": action_hint,
                     "points": pts,
                     "in_golden_window": True,
                 }
@@ -335,10 +479,18 @@ def _evaluate_single_metro(
     max_qpf_7d_in = round(max_qpf_7d_in, 2)
     qpf_score = _score_qpf(max_qpf_7d_in)
     if qpf_score > 0:
+        plain_zh, action_hint = translate_signal_hazsimp(
+            "wpc_qpf_7d",
+            qpf_inches=max_qpf_7d_in,
+            points=qpf_score,
+            in_golden_window=True,
+        )
         signals.append(
             {
                 "source": "wpc_qpf_7d",
-                "label": f"WPC 7天累计雨量 {max_qpf_7d_in:.1f} 英寸",
+                "label": f"WPC 7天累计雨量 {inches_to_dual_str(max_qpf_7d_in)}",
+                "plain_zh": plain_zh,
+                "action_hint": action_hint,
                 "points": qpf_score,
                 "in_golden_window": True,
             }
@@ -362,10 +514,19 @@ def _evaluate_single_metro(
                 has_forward_alert = True
             if event_name not in seen_alerts:
                 seen_alerts.add(event_name)
+                plain_zh, action_hint = translate_signal_hazsimp(
+                    "nws_alerts",
+                    event=event_name,
+                    points=pts,
+                    in_golden_window=is_fwd_ev,
+                    is_tail_event=is_tail_ev,
+                )
                 signals.append(
                     {
                         "source": "nws_alerts",
                         "label": f"NWS {event_name}",
+                        "plain_zh": plain_zh,
+                        "action_hint": action_hint,
                         "points": pts,
                         "in_golden_window": is_fwd_ev,
                     }
@@ -417,6 +578,17 @@ def _evaluate_single_metro(
     else:
         score = 0
 
+    stage_scores = {
+        k: (min(100, round(v * flood_factor * custom_weight)) if v > 0 else 0.0)
+        for k, v in stage_raw.items()
+    }
+    metro_stage_scores = {
+        "day1": int(stage_scores["day_1"]),
+        "day2_5": int(stage_scores["day_2_5"]),
+        "day3_7": int(stage_scores["day_3_7"]),
+        "day8_14": int(stage_scores["day_8_14"]),
+    }
+
     region = str(metro.get("region") or "other")
     metro_result = {
         "id": metro["id"],
@@ -432,14 +604,11 @@ def _evaluate_single_metro(
         "level": _level_from_score(score),
         "tail_warning": tail_warning,
         "max_qpf_7d_in": max_qpf_7d_in,
+        "stage_scores": metro_stage_scores,
         "signals": signals,
         "_has_tier1_severe": has_tier1_severe,
     }
 
-    stage_scores = {
-        k: (min(100, round(v * flood_factor * custom_weight)) if v > 0 else 0.0)
-        for k, v in stage_raw.items()
-    }
     return metro_result, stage_scores
 
 
@@ -538,7 +707,7 @@ def _build_highlights_and_brief(
         max_qpf_metro = max(affected, key=lambda m: m["max_qpf_7d_in"])
         if max_qpf_metro["max_qpf_7d_in"] >= 2.0:
             highlights.append(
-                f"WPC 7天累计降水量峰值出现在 {max_qpf_metro['name_zh']}，预计可达 {max_qpf_metro['max_qpf_7d_in']:.1f} 英寸。"
+                f"WPC 7天累计降水量峰值出现在 {max_qpf_metro['name_zh']}，预计可达 {inches_to_dual_str(max_qpf_metro['max_qpf_7d_in'])}。"
             )
     else:
         highlights.append("45 个核心都市圈当前均未命中 NOAA 强降雨、洪涝或热带路径信号。")
@@ -571,7 +740,55 @@ def _build_highlights_and_brief(
         )
     ).strip()
 
-    risk_notes = signal["price_gouging_notice"] or "请同步关注 Amazon/Walmart 库存深度与履约时效，避免断货导致转化下跌。"
+    # Cross-platform routing actions (National-budget SP vs Geo-targeted Ads/DSP)
+    top_states = list(dict.fromkeys(m["state"] for m in affected[:6] if m.get("state")))[:4]
+    top_city_names = "、".join(m["name_zh"] for m in affected[:3])
+    geo_focus = (
+        f"{'/'.join(top_states)} 等受灾州（{top_city_names}）"
+        if top_states
+        else "重点受灾州与都市圈"
+    )
+
+    if level == "RED":
+        amazon_walmart_sp = (
+            "Amazon SP / SB & Walmart SP（无原生州/邮编地域定向）：立即上调防汛核心词全站总预算 +50%–150% "
+            "与 Top-of-Search 竞价加权，开启防汛应急词包，并紧急核查 FBA/WFS 区域仓现货深度与闭仓动态。"
+        )
+        google_meta_dsp = (
+            f"Google Ads / Meta Ads / Walmart Display / Amazon DSP：精准地域定向 {geo_focus}，"
+            "同步放量防汛应急素材；Google Smart Bidding (tCPA/tROAS) 直接上调预算与目标值，勿依赖无效 Bid Modifier。"
+        )
+    elif level == "YELLOW":
+        amazon_walmart_sp = (
+            "Amazon SP / SB & Walmart SP（无原生州/邮编地域定向）：提前 3–5 天小幅上调防汛核心词总预算 +15%–30%，"
+            "测试 Top-of-Search 竞价并提前核查 FBA/WFS 区域仓库存与补货节奏。"
+        )
+        google_meta_dsp = (
+            f"Google Ads / Meta Ads / Walmart Display / Amazon DSP：针对 {geo_focus} 开启地域定向预热，"
+            "Google Smart Bidding (tCPA/tROAS) 直接调整预算与目标值而非无效的 Bid Modifier。"
+        )
+    elif signal["tail_only_warning"]:
+        amazon_walmart_sp = (
+            "Amazon SP / SB & Walmart SP（无原生地域定向）：当前仅临灾尾声信号，切勿加投全站预算或拉高 Top-of-Search 竞价，维持防守预算防空烧。"
+        )
+        google_meta_dsp = (
+            f"Google Ads / Meta Ads / Walmart Display / Amazon DSP：暂停或收缩 {geo_focus} 临灾拉新广告，避免灾前无法妥投导致退单与空烧。"
+        )
+    else:
+        amazon_walmart_sp = (
+            "Amazon SP / SB & Walmart SP（无原生地域定向）：维持日常基础预算与常规竞价，按周例行检查 FBA/WFS 防汛类目库存即可。"
+        )
+        google_meta_dsp = (
+            "Google Ads / Meta Ads / Walmart Display / Amazon DSP：暂无需开启洪涝专项地域定向，保持常规投放节奏。"
+        )
+
+    guardrails = profile.get("compliance_guardrails") or {}
+    pg_rule = str(guardrails.get("price_gouging_rule") or _DEFAULT_PRICE_GOUGING_RULE).strip()
+    fbm_guard = str(guardrails.get("fbm_lsr_guard") or _DEFAULT_FBM_LSR_GUARD).strip()
+    if level in ("YELLOW", "RED"):
+        risk_notes = f"{pg_rule} {fbm_guard}"
+    else:
+        risk_notes = f"常态合规备忘：{pg_rule} {fbm_guard}"
 
     rule_brief = {
         "headline": headline,
@@ -579,6 +796,10 @@ def _build_highlights_and_brief(
         "window_analysis": window_analysis,
         "risk_notes": risk_notes,
         "noaa_highlights": highlights,
+        "platform_actions": {
+            "amazon_walmart_sp": amazon_walmart_sp,
+            "google_meta_dsp": google_meta_dsp,
+        },
     }
     return highlights, rule_brief
 

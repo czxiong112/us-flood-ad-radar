@@ -63,6 +63,7 @@
       >
         <span class="pill-dot" aria-hidden="true"></span>
         <span id="nav-signal-text">检测中 · --/100</span>
+        <span id="nav-diff-badge" class="nav-diff-badge tabular-nums" hidden></span>
       </button>
     </div>
 
@@ -178,6 +179,13 @@
             </div>
           </div>
 
+          <!-- Yesterday Diff Summary Strip (shown only when diff.has_prev === true) -->
+          <div id="summary-diff-strip" class="summary-diff-strip" hidden>
+            <span class="diff-strip-label">Δ 较昨日</span>
+            <span id="summary-diff-index" class="diff-chip tabular-nums">--</span>
+            <span id="summary-diff-metros" class="diff-meta-text"></span>
+          </div>
+
           <div class="summary-kpi-grid">
             <div class="summary-kpi">
               <strong id="hero-kpi-pop" class="summary-kpi-value tabular-nums">--</strong>
@@ -243,42 +251,46 @@
           </nav>
         </aside>
 
-        <!-- 2. Floating Top-Right Layer Switch Pills -->
+        <!-- 2. Floating Top-Right Layer Switch Pills (Progressive Disclosure: Default 3/7) -->
         <aside class="floating-layers-dock" aria-label="NOAA 地图图层开关">
+          <div class="layers-dock-header">
+            <span id="layers-count-pill" class="layers-count-pill tabular-nums">图层 3/7</span>
+            <span id="layers-stage-badge" class="layers-stage-badge" hidden>窗口联动</span>
+          </div>
+
           <div id="layer-toggle-list" class="layer-pills-stack">
-            <label class="layer-pill">
-              <span class="layer-pill-left">
-                <span class="swatch swatch-ero" aria-hidden="true"></span>
-                <span class="layer-pill-text">WPC 1–5天强降雨</span>
-              </span>
-              <input type="checkbox" role="switch" class="ios-switch" data-layer-key="wpc_ero" checked>
-            </label>
+            <!-- Core Layer 1: WPC ERO (Default ON, Lv2+ default with inline Lv1 sub-toggle) -->
+            <div class="layer-pill-group">
+              <label class="layer-pill">
+                <span class="layer-pill-left">
+                  <span class="swatch swatch-ero" aria-hidden="true"></span>
+                  <span class="layer-pill-text">WPC 1–5天强降雨</span>
+                </span>
+                <input type="checkbox" role="switch" class="ios-switch" data-layer-key="wpc_ero" checked>
+              </label>
+              <label class="ero-subtoggle" title="默认仅显示 Slight(Lv2) 及以上，勾选后叠加轻度 Marginal(Lv1) 边缘降雨区">
+                <input type="checkbox" id="ero-include-lv1">
+                <span>含轻度(Lv1)</span>
+              </label>
+            </div>
 
-            <label class="layer-pill">
-              <span class="layer-pill-left">
-                <span class="swatch swatch-cpc37" aria-hidden="true"></span>
-                <span class="layer-pill-text">CPC 3–7天洪涝</span>
-              </span>
-              <input type="checkbox" role="switch" class="ios-switch" data-layer-key="cpc_3_7" checked>
-            </label>
+            <!-- Core Layer 2: NHC Tropical (Default ON, quiet badge + cone caveat tooltip) -->
+            <div class="layer-pill-group">
+              <label class="layer-pill" title="路径锥仅代表风眼67%走向，锥外数百公里仍可能爆发强暴雨">
+                <span class="layer-pill-left">
+                  <span class="swatch swatch-nhc" aria-hidden="true"></span>
+                  <span class="layer-pill-text">NHC 飓风 / 生成区</span>
+                  <span id="nhc-quiet-badge" class="layer-muted-badge" hidden>无活跃系统</span>
+                </span>
+                <input type="checkbox" role="switch" class="ios-switch" data-layer-key="nhc_tropical" checked>
+              </label>
+              <div class="nhc-cone-note" id="nhc-cone-note">
+                路径锥仅代表风眼67%走向，锥外数百公里仍可能爆发强暴雨
+              </div>
+            </div>
 
-            <label class="layer-pill">
-              <span class="layer-pill-left">
-                <span class="swatch swatch-qpf" aria-hidden="true"></span>
-                <span class="layer-pill-text">7天雨量 ≥ 2&quot;</span>
-              </span>
-              <input type="checkbox" role="switch" class="ios-switch" data-layer-key="wpc_qpf_7d" checked>
-            </label>
-
-            <label class="layer-pill">
-              <span class="layer-pill-left">
-                <span class="swatch swatch-nhc" aria-hidden="true"></span>
-                <span class="layer-pill-text">NHC 飓风 / 生成区</span>
-              </span>
-              <input type="checkbox" role="switch" class="ios-switch" data-layer-key="nhc_tropical" checked>
-            </label>
-
-            <label class="layer-pill">
+            <!-- Core Layer 3: NWS Live Alerts (Default ON, Watch vs Warning distinguished) -->
+            <label class="layer-pill" title="Watch(虚线)=黄金预热加投；Warning(实线)=临灾防空烧">
               <span class="layer-pill-left">
                 <span class="swatch swatch-nws" aria-hidden="true"></span>
                 <span class="layer-pill-text">NWS 实时预警</span>
@@ -286,9 +298,10 @@
               <input type="checkbox" role="switch" class="ios-switch" data-layer-key="nws_alerts" checked>
             </label>
 
+            <!-- Secondary 4 Overlay Analysis Layers (Default OFF, Collapsed) -->
             <details class="more-layers-details" id="more-layers-details">
               <summary class="more-layers-trigger">
-                <span>更多图层 (2)</span>
+                <span>叠加分析层 (4)</span>
                 <svg class="more-chevron" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M4 6 L8 10 L12 6"></path>
                 </svg>
@@ -296,10 +309,26 @@
               <div class="more-layers-body">
                 <label class="layer-pill layer-pill-sub">
                   <span class="layer-pill-left">
-                    <span class="swatch swatch-cpc814" aria-hidden="true"></span>
-                    <span class="layer-pill-text">CPC 8–14天远期</span>
+                    <span class="swatch swatch-qpf" aria-hidden="true"></span>
+                    <span class="layer-pill-text">7天累计雨量 ≥ 50mm (2&quot;)</span>
                   </span>
-                  <input type="checkbox" role="switch" class="ios-switch" data-layer-key="cpc_8_14" checked>
+                  <input type="checkbox" role="switch" class="ios-switch" data-layer-key="wpc_qpf_7d">
+                </label>
+
+                <label class="layer-pill layer-pill-sub">
+                  <span class="layer-pill-left">
+                    <span class="swatch swatch-cpc37" aria-hidden="true"></span>
+                    <span class="layer-pill-text">CPC 3–7天洪涝倾向</span>
+                  </span>
+                  <input type="checkbox" role="switch" class="ios-switch" data-layer-key="cpc_3_7">
+                </label>
+
+                <label class="layer-pill layer-pill-sub">
+                  <span class="layer-pill-left">
+                    <span class="swatch swatch-cpc814" aria-hidden="true"></span>
+                    <span class="layer-pill-text">CPC 8–14天远期雷达</span>
+                  </span>
+                  <input type="checkbox" role="switch" class="ios-switch" data-layer-key="cpc_8_14">
                 </label>
 
                 <label class="layer-pill layer-pill-sub">
@@ -307,7 +336,7 @@
                     <span class="swatch swatch-river" aria-hidden="true"></span>
                     <span class="layer-pill-text">WPC 河流洪水</span>
                   </span>
-                  <input type="checkbox" role="switch" class="ios-switch" data-layer-key="river_flood" checked>
+                  <input type="checkbox" role="switch" class="ios-switch" data-layer-key="river_flood">
                 </label>
               </div>
             </details>
@@ -329,8 +358,9 @@
             <div class="frosted-card floating-legend-card" aria-label="地图图例">
               <div class="legend-title">图例 · MAP LEGEND</div>
               <div class="legend-rows">
-                <div class="legend-item"><span class="swatch swatch-ero" aria-hidden="true"></span><span>NOAA 强降雨 / 洪涝层</span></div>
-                <div class="legend-item"><span class="swatch swatch-qpf" aria-hidden="true"></span><span>7天累计雨量 ≥ 2&quot;</span></div>
+                <div class="legend-item"><span class="swatch swatch-ero" aria-hidden="true"></span><span>WPC 强降雨 (默认 Lv2+)</span></div>
+                <div class="legend-item"><span class="swatch swatch-nws-watch" aria-hidden="true"></span><span>NWS Watch(预热) / Warning(实线)</span></div>
+                <div class="legend-item"><span class="swatch swatch-qpf" aria-hidden="true"></span><span>7天雨量 ≥ 50mm (2&quot;)</span></div>
                 <div class="legend-dots-row">
                   <span class="legend-dot-chip"><span class="dot dot-red" aria-hidden="true"></span>红灯 ≥60</span>
                   <span class="legend-dot-chip"><span class="dot dot-yellow" aria-hidden="true"></span>黄灯 30–59</span>
@@ -340,13 +370,13 @@
             </div>
           </div>
 
-          <!-- 4. Floating Bottom-Center Dock: 1-14 Day Golden Ad Window Timeline -->
+          <!-- 4. Floating Bottom-Center Dock: 1-14 Day Golden Ad Window Timeline (Time-Driven Map Filter) -->
           <section class="frosted-card floating-timeline-dock" aria-labelledby="dock-timeline-heading">
             <div class="dock-header">
               <h2 id="dock-timeline-heading" class="dock-title">1–14 天黄金广告窗口</h2>
               <span id="delivery-meta-pill" class="dock-meta-pill tabular-nums">配送提前期 2 天 · 黄金窗 Day 2–5</span>
             </div>
-            <div id="timeline-track" class="timeline-track" role="tablist" aria-label="1至14天投放窗口阶段">
+            <div id="timeline-track" class="timeline-track" role="tablist" aria-label="1至14天投放窗口地图联动筛选">
               <div class="timeline-loading">等待载入 1–14 天窗口数据…</div>
             </div>
             <div id="timeline-active-detail" class="timeline-active-detail" aria-live="polite">
@@ -354,25 +384,46 @@
             </div>
           </section>
 
-          <!-- 5. Floating Bottom-Right Card: Top Risk Metros -->
-          <aside class="frosted-card floating-metros-card" aria-labelledby="top-metros-heading">
-            <div class="metros-card-header">
-              <div class="metros-card-title-wrap">
-                <span class="metros-alert-icon" aria-hidden="true">
-                  <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 2.5 L16 15 H2 Z"></path>
-                    <path d="M9 7.2 V10.3"></path>
-                    <circle cx="9" cy="12.7" r="0.6" fill="currentColor"></circle>
-                  </svg>
-                </span>
-                <h2 id="top-metros-heading" class="metros-card-title">重点风险都市圈</h2>
+          <!-- 5. Floating Bottom-Right Card: Top Risk Metros OR Green-Day Calm State -->
+          <div class="floating-bottom-right-slot">
+            <aside id="floating-metros-card" class="frosted-card floating-metros-card" aria-labelledby="top-metros-heading">
+              <div class="metros-card-header">
+                <div class="metros-card-title-wrap">
+                  <span class="metros-alert-icon" aria-hidden="true">
+                    <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 2.5 L16 15 H2 Z"></path>
+                      <path d="M9 7.2 V10.3"></path>
+                      <circle cx="9" cy="12.7" r="0.6" fill="currentColor"></circle>
+                    </svg>
+                  </span>
+                  <h2 id="top-metros-heading" class="metros-card-title">重点风险都市圈</h2>
+                </div>
+                <div class="metros-card-actions">
+                  <label id="diff-toggle-wrap" class="diff-mini-toggle" title="切换显示较昨日风险分变动徽章" hidden>
+                    <input type="checkbox" id="show-diff-toggle" checked>
+                    <span>Δ</span>
+                  </label>
+                  <a href="#section-metros" class="metros-card-link">全部 45 城 ›</a>
+                </div>
               </div>
-              <a href="#section-metros" class="metros-card-link">全部 45 城 ›</a>
-            </div>
-            <ul id="hero-top-metros-list" class="hero-metros-list">
-              <li class="hero-metro-empty">正在载入风险都市圈…</li>
-            </ul>
-          </aside>
+              <ul id="hero-top-metros-list" class="hero-metros-list">
+                <li class="hero-metro-empty">正在载入风险都市圈…</li>
+              </ul>
+            </aside>
+
+            <!-- Green-Day Calm State Card (shown when affected_metros_count === 0) -->
+            <aside id="floating-calm-card" class="frosted-card floating-calm-card" aria-label="全美绿灯安静态提示" hidden>
+              <div class="calm-header">
+                <span class="calm-dot" aria-hidden="true"></span>
+                <span class="calm-title">全美低风险 · 安静态</span>
+              </div>
+              <p class="calm-copy">全美 45 个核心消费都市圈均无洪涝/飓风冲击 · 维持常态 ROAS 投放</p>
+              <div class="calm-actions">
+                <button type="button" id="calm-btn-trend" class="calm-action-btn">查看 30 天趋势</button>
+                <button type="button" id="calm-btn-radar" class="calm-action-btn calm-action-primary">检查 8–14 天远期雷达</button>
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
@@ -422,7 +473,7 @@
           </div>
 
           <div class="brief-targets-card">
-            <span class="brief-sublabel">重点投放目标都市圈与战区</span>
+            <span class="brief-sublabel">重点投放目标都市圈与战区（点击展开侧滑详情）</span>
             <div id="brief-target-metros" class="target-chips-wrap">
               <span class="empty-chip">等待载入目标区域…</span>
             </div>
@@ -458,21 +509,95 @@
           </li>
         </ol>
 
-        <!-- Compliance & Active Hurricanes -->
-        <div class="brief-bottom-alerts">
-          <div id="gouging-notice-box" class="compliance-callout">
-            <div class="callout-icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10 2 L17 5 V10 C17 14.2 14 17 10 18.5 C6 17 3 14.2 3 10 V5 Z"></path>
-                <path d="M10 7.2 V10.8"></path>
-                <circle cx="10" cy="13.4" r="0.6" fill="currentColor"></circle>
-              </svg>
+        <!-- V2.0 Platform-Split Routing Cards -->
+        <div class="platform-split-grid" aria-label="跨平台投放路由指南">
+          <article class="platform-route-card route-sp">
+            <div class="platform-card-head">
+              <span class="platform-badge badge-sp">全站搜索流量</span>
+              <h3>Amazon SP / Walmart SP（无原生地域定向）</h3>
             </div>
-            <div>
-              <h3>平台稳价合规提醒 (Price Gouging Protection)</h3>
-              <p id="gouging-notice-text">
-                灾情期间切勿大幅哄抬防汛刚需品售价，避免触发 Amazon / Walmart Price Gouging 审核下架或冻结账号；加投前请优先核查 FBA / WFS 在途与可售库存深度。
-              </p>
+            <ul class="platform-card-list">
+              <li><strong>提前 3–5 天放大总预算与 Top-of-Search：</strong>SP 无法按州/邮编单独圈选，建议按黄金窗整体上调防汛核心词预算与首页首行溢价。</li>
+              <li><strong>即刻激活应急词包：</strong>聚焦高转化救灾刚需词（Flood Barrier / Water Activated Sandbags / Sump Pump / Tarp），屏蔽泛雨具低转化词。</li>
+              <li><strong>仓网与闭仓核查：</strong>优先核对目标区域 FBA / WFS 仓可售天数与尾程派送延误通告，避免热销断货拉垮自然位。</li>
+            </ul>
+            <div class="platform-card-footer">
+              <span class="platform-foot-label">优先核查仓区：</span>
+              <span id="sp-priority-states" class="platform-foot-states tabular-nums">检测中…</span>
+            </div>
+          </article>
+
+          <article class="platform-route-card route-geo">
+            <div class="platform-card-head">
+              <span class="platform-badge badge-geo">支持精准地域定向</span>
+              <h3>Google / Meta / Walmart Display / Amazon DSP</h3>
+            </div>
+            <ul class="platform-card-list">
+              <li><strong>一键定向受影响高危州 / 都市圈：</strong>直接圈选高分受灾州与核心消费都市圈投放，精准承接灾前紧急搜索与社媒防汛素材。</li>
+              <li><strong>Smart Bidding 实操护栏：</strong>对 Google PMax / tCPA / Meta Advantage+ 请<strong>直接调预算或放宽 tCPA/tROAS 目标</strong>，切勿依赖已失效的 Bid Modifier。</li>
+              <li><strong>动态排除临灾尾声区：</strong>命中 0–24h Flood Warning 且快递难送达的区域及时降权或切换“本地自提/现货”话术。</li>
+            </ul>
+            <div class="platform-copy-bar">
+              <div class="copy-states-preview">
+                <span class="platform-foot-label">受影响高危州列表：</span>
+                <code id="copy-states-target" class="copy-states-code">加载中…</code>
+              </div>
+              <span class="copy-wrap">
+                <button
+                  type="button"
+                  id="copy-states-btn"
+                  class="copy-states-btn"
+                  command="--copy"
+                  commandfor="copy-states-target"
+                >
+                  <svg class="copy-icon-default" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="5" width="8" height="9" rx="1.5"></rect>
+                    <path d="M3 10.5 V3.5 A1.5 1.5 0 0 1 4.5 2 H10"></path>
+                  </svg>
+                  <svg class="copy-icon-done" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 8.5 L6.5 12 L13 4.5"></path>
+                  </svg>
+                  <span>一键复制州列表</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+          </article>
+        </div>
+
+        <!-- V2.0 Compliance & Fulfillment Guardrails + Active Hurricanes -->
+        <div class="brief-bottom-alerts">
+          <div id="gouging-notice-box" class="guardrails-dual-bar">
+            <div class="guardrail-card guardrail-amber">
+              <div class="callout-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 2 L17 5 V10 C17 14.2 14 17 10 18.5 C6 17 3 14.2 3 10 V5 Z"></path>
+                  <path d="M10 7.2 V10.8"></path>
+                  <circle cx="10" cy="13.4" r="0.6" fill="currentColor"></circle>
+                </svg>
+              </div>
+              <div>
+                <h3>Price Gouging 合规红线（10%–20% 州限制 · 锁死 Repricer 上限）</h3>
+                <p id="gouging-notice-text">
+                  灾情期间切勿大幅哄抬防汛刚需品售价（FL/CA/TX 等州紧急法令红线通常为 10%–20%），加投前务必锁死自动调价器 (Repricer) 上限，防范 Amazon / Walmart 审核下架或冻结账号。
+                </p>
+              </div>
+            </div>
+
+            <div class="guardrail-card guardrail-rose">
+              <div class="callout-icon callout-icon-rose" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 2.5 L18 16.5 H2 Z"></path>
+                  <path d="M10 8 V11.5"></path>
+                  <circle cx="10" cy="14" r="0.6" fill="currentColor"></circle>
+                </svg>
+              </div>
+              <div>
+                <h3>FBM 履约护栏 · 防延迟发货率 (LSR) 飙升</h3>
+                <p>
+                  自发货 (FBM) 卖家若主仓或干线途经红灯/Warning 洪涝区，请及时上调 Handling Time 或启用受灾区域假期模式，防止物流瘫痪引发 LSR 超标与灾后拒收退单。
+                </p>
+              </div>
             </div>
           </div>
 
@@ -500,7 +625,7 @@
           <div>
             <span class="section-eyebrow">METRO RISK MATRIX · 45 城风控矩阵</span>
             <h2 id="metros-table-title">45 城完整风控与人口榜单</h2>
-            <p class="wb-card-desc">点击列标题排序，点击任意都市圈行平滑飞跃至地图并查看详细气象信号</p>
+            <p class="wb-card-desc">点击列标题排序，点击任意都市圈行平滑飞跃至地图并滑出详细商策抽屉</p>
           </div>
           <span id="metros-count-badge" class="meta-chip tabular-nums">共 0 / 45 个都市圈</span>
         </div>
@@ -581,7 +706,7 @@
                     <span class="sort-indicator" aria-hidden="true"></span>
                   </button>
                 </th>
-                <th scope="col">核心气象信号</th>
+                <th scope="col">核心气象信号（人话解读）</th>
               </tr>
             </thead>
             <tbody id="metros-tbody">
@@ -644,6 +769,79 @@
       </footer>
     </div>
   </main>
+
+  <!-- Native Modal Dialog: Right 380px Slide-Over Metro Detail Drawer (Bottom Sheet on <= 768px) -->
+  <dialog id="metro-drawer" class="metro-drawer" aria-labelledby="drawer-metro-title">
+    <div class="metro-drawer-sheet" role="document">
+      <header class="drawer-header">
+        <div class="drawer-header-main">
+          <div class="drawer-title-row">
+            <h2 id="drawer-metro-title" class="drawer-title">都市圈详情</h2>
+            <span id="drawer-state-badge" class="drawer-state-badge">--</span>
+          </div>
+          <div id="drawer-subtitle" class="drawer-subtitle">--</div>
+        </div>
+        <button type="button" id="drawer-close-btn" class="drawer-close-btn" aria-label="关闭都市圈详情抽屉" autofocus>
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+
+      <div class="drawer-score-strip">
+        <div class="drawer-score-left">
+          <span id="drawer-score-pill" class="level-pill level-green">0分</span>
+          <span id="drawer-delta-badge" class="delta-badge" hidden></span>
+        </div>
+        <div class="drawer-metrics-inline tabular-nums">
+          <span id="drawer-pop-val">人口 --</span>
+          <span aria-hidden="true">·</span>
+          <span id="drawer-qpf-val">7天雨量 --</span>
+        </div>
+      </div>
+
+      <div id="drawer-body" class="drawer-body">
+        <!-- 3-Second Commercial Action Card -->
+        <section id="drawer-action-card" class="drawer-action-card level-green" aria-label="3秒商业投放结论">
+          <div class="drawer-action-eyebrow">3 秒商业结论 · ACTION VERDICT</div>
+          <div id="drawer-action-headline" class="drawer-action-headline">--</div>
+          <p id="drawer-action-desc" class="drawer-action-desc">--</p>
+        </section>
+
+        <!-- 1-14 Day 4-Stage Score Bars -->
+        <section class="drawer-section" aria-label="1至14天四阶段风险分布">
+          <h3 class="drawer-section-title">1–14 天四阶段风险峰值分布</h3>
+          <div id="drawer-stage-bars" class="drawer-stage-bars"></div>
+        </section>
+
+        <!-- Plain-Language Triggered Signals -->
+        <section class="drawer-section" aria-label="触发的NOAA气象信号">
+          <h3 class="drawer-section-title">触发气象信号（NWS HazSimp 人话版）</h3>
+          <div id="drawer-signals-list" class="drawer-signals-list"></div>
+        </section>
+
+        <!-- Cross-Platform Action Tips -->
+        <section class="drawer-section" aria-label="跨平台实操提示">
+          <h3 class="drawer-section-title">跨平台实操路由</h3>
+          <div id="drawer-platform-tips" class="drawer-platform-tips"></div>
+        </section>
+
+        <!-- Recommended Products + Official NOAA Link -->
+        <section class="drawer-section" aria-label="推荐选品与NOAA官方预报">
+          <h3 class="drawer-section-title">建议加投应急类目</h3>
+          <ul id="drawer-product-chips" class="drawer-product-chips"></ul>
+          <a
+            id="drawer-noaa-link"
+            class="drawer-noaa-btn"
+            href="https://www.weather.gov/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>查看该都市圈 NOAA 官方定点预报</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </section>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Native Modal Dialog: 17 NOAA Sub-Sources Health -->
   <dialog id="health-dialog" aria-labelledby="health-dialog-title" closedby="any">

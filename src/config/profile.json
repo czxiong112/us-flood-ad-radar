@@ -15,5 +15,23 @@
     "YELLOW": "检查 FBA / WFS / 海外仓库存深度，确认防汛核心词广告组就绪，可小幅提预算 15%–30% 抢占早期搜索流量。",
     "RED": "核心高人口都市圈进入黄金备货窗口！建议立刻拉升核心词预算与竞价（+50%–150% 视库存而定），同步保持售价稳定防范平台 Price Gouging 审核。"
   },
-  "enable_price_gouging_notice": true
+  "enable_price_gouging_notice": true,
+  "platform_routing": {
+    "national_budget_platforms": [
+      "Amazon SP / SB",
+      "Walmart SP"
+    ],
+    "national_budget_note": "无原生州/邮编地域定向；提前 3–5 天调整总预算、Top-of-Search 竞价、防汛词包，并核查 FBA/WFS 区域仓现货与闭仓动态",
+    "geo_targeted_platforms": [
+      "Google Ads",
+      "Meta Ads",
+      "Walmart Display",
+      "Amazon DSP"
+    ],
+    "geo_targeted_note": "支持按受影响州/都市圈精准定向；Google Smart Bidding (tCPA/tROAS) 建议直接调预算与目标值而非无效的 Bid Modifier"
+  },
+  "compliance_guardrails": {
+    "price_gouging_rule": "州紧急状态期间多数州法定涨价红线为 10%–20%，请立即检查自动调价器 (Repricer) 上限并锁死历史稳定售价，防范 Amazon / Walmart 批量下架及账号申诉移交州总检察长。",
+    "fbm_lsr_guard": "自发货 (FBM) 卖家若主仓位于预警核心区，请提前评估承运商延误并及时开启假期模式或延长备货时间，防范迟发率 (LSR) 暴跌。"
+  }
 }

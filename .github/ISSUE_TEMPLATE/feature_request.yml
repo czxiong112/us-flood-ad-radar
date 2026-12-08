@@ -1,0 +1,32 @@
+name: ✨ Feature Request / 功能建议
+description: Propose a new NOAA layer, notification channel, scoring rule, or dashboard enhancement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Feature Category / 功能分类
+      options:
+        - NOAA Data Source / Scoring Model
+        - Notification Channel (WeCom / Feishu / DingTalk / Email / etc.)
+        - Web Radar Dashboard UX (`docs/`)
+        - AI Commercial Brief (`src/ai_brief.py`)
+        - GitHub Actions / Deployment Automation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: E-Commerce Use Case / 跨境电商业务场景
+      description: What operational decision (e.g., Amazon SP/SB budget, FBA stock check, Meta/Google geo-targeting, FBM LSR protection) does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Behavior / 期望方案
+      description: Describe the expected behavior, configuration keys, or UI mockup.
+    validations:
+      required: true

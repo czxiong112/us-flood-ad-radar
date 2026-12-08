@@ -1,27 +1,56 @@
-name: US Flood & Hurricane E-Commerce Monitor
+name: US Flood & Hurricane Radar Monitor
 
 on:
   schedule:
-    # 00:30 UTC (08:30 BJT) and 12:30 UTC (20:30 BJT) daily
-    - cron: '30 0,12 * * *'
+    # Odd-minute stagger to avoid GitHub Actions top-of-hour queue spikes:
+    # 00:23 UTC (08:23 BJT) and 12:23 UTC (20:23 BJT) daily
+    - cron: '23 0,12 * * *'
   workflow_dispatch:
     inputs:
-      force_email:
-        description: 'Force send alert email (bypass Strategy A debounce/cooldown)'
+      force_notify:
+        description: 'Force send notifications (bypass Strategy A debounce/cooldown)'
         required: false
         type: boolean
         default: false
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-and-monitor
+  cancel-in-progress: false
 
 jobs:
-  monitor:
+  monitor-and-build:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Restore state & history from orphan data branch
+        continue-on-error: true
+        run: |
+          mkdir -p data docs/data
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch origin data --depth=1
+            if git show origin/data:state.json > data/state.json.tmp 2>/dev/null; then
+              mv data/state.json.tmp data/state.json
+              echo "Restored data/state.json from origin/data."
+            else
+              rm -f data/state.json.tmp
+            fi
+            if git show origin/data:history.json > docs/data/history.json.tmp 2>/dev/null; then
+              mv docs/data/history.json.tmp docs/data/history.json
+              echo "Restored docs/data/history.json from origin/data."
+            else
+              rm -f docs/data/history.json.tmp
+            fi
+          else
+            echo "Remote branch 'data' does not exist yet; starting with fresh state."
+          fi
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -34,8 +63,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run NOAA weather monitor & decision pipeline
+      - name: Run NOAA weather monitor & multi-channel notification pipeline
         env:
+          NOTIFY_WECOM_WEBHOOK: ${{ secrets.NOTIFY_WECOM_WEBHOOK }}
+          NOTIFY_FEISHU_WEBHOOK: ${{ secrets.NOTIFY_FEISHU_WEBHOOK }}
+          NOTIFY_DINGTALK_WEBHOOK: ${{ secrets.NOTIFY_DINGTALK_WEBHOOK }}
+          NOTIFY_DINGTALK_SECRET: ${{ secrets.NOTIFY_DINGTALK_SECRET }}
+          NOTIFY_BARK_URL: ${{ secrets.NOTIFY_BARK_URL }}
+          NOTIFY_DISCORD_WEBHOOK: ${{ secrets.NOTIFY_DISCORD_WEBHOOK }}
+          NOTIFY_SLACK_WEBHOOK: ${{ secrets.NOTIFY_SLACK_WEBHOOK }}
+          NOTIFY_TELEGRAM_TOKEN: ${{ secrets.NOTIFY_TELEGRAM_TOKEN }}
+          NOTIFY_TELEGRAM_CHAT_ID: ${{ secrets.NOTIFY_TELEGRAM_CHAT_ID }}
+          NOTIFY_NTFY_URL: ${{ secrets.NOTIFY_NTFY_URL }}
+          NOTIFY_RESEND_API_KEY: ${{ secrets.NOTIFY_RESEND_API_KEY }}
+          NOTIFY_RESEND_FROM: ${{ secrets.NOTIFY_RESEND_FROM }}
+          NOTIFY_RESEND_TO: ${{ secrets.NOTIFY_RESEND_TO }}
+          NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
           SMTP_PROVIDER: ${{ secrets.SMTP_PROVIDER }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -46,17 +89,80 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
-          FORCE_EMAIL: ${{ github.event.inputs.force_email || 'false' }}
-        run: python -m src.main
+          FORCE_NOTIFY: ${{ github.event.inputs.force_notify || 'false' }}
+        run: python -u -m src.main
 
-      - name: Commit and push updated data & state
+      - name: Publish NOAA health & run summary
         run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          latest_path = Path("docs/data/latest.json")
+          layers_path = Path("docs/data/layers.geojson")
+          if not latest_path.exists():
+              raise SystemExit(0)
+
+          doc = json.loads(latest_path.read_text(encoding="utf-8"))
+          signal = doc.get("signal") or {}
+          brief = doc.get("brief") or {}
+          health = doc.get("source_health") or []
+          degraded = [h for h in health if isinstance(h, dict) and not h.get("ok")]
+
+          for item in degraded:
+              name = item.get("name") or item.get("source") or "unknown"
+              err = str(item.get("error") or "fetch failed")[:160]
+              print(f"::warning title=NOAA Source Degraded::{name}: {err}")
+
+          layers_kb = round(layers_path.stat().st_size / 1024, 1) if layers_path.exists() else 0.0
+          summary_file = os.getenv("GITHUB_STEP_SUMMARY")
+          if summary_file:
+              lines = [
+                  "### US Flood & Hurricane Radar Monitor Run Summary",
+                  "",
+                  f"- **Signal Level**: `{signal.get('level', 'GREEN')}` (Ad Index: **{signal.get('ad_index', 0)}/100**)",
+                  f"- **Affected Metros**: {signal.get('affected_metro_count', 0)} (Pop: {signal.get('affected_pop_millions', 0)}M)",
+                  f"- **Brief Source**: `{brief.get('source', 'rules_only')}` (Model: `{brief.get('model')}`)",
+                  f"- **Web GeoJSON Size**: `{layers_kb} KB`",
+                  f"- **NOAA Sources Healthy**: {len(health) - len(degraded)}/{len(health)}",
+              ]
+              if degraded:
+                  names = ", ".join(str(d.get("name") or d.get("source")) for d in degraded)
+                  lines.append(f"- **Degraded Sources**: {names}")
+              with open(summary_file, "a", encoding="utf-8") as fh:
+                  fh.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Persist state & history to orphan data branch (zero main commits)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TMP_DIR="$(mktemp -d)"
+          cp data/state.json "$TMP_DIR/state.json"
+          cp docs/data/history.json "$TMP_DIR/history.json"
+          cd "$TMP_DIR"
+          git init -b data
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain docs/data data/state.json)" ]; then
-            git add docs/data data/state.json
-            git commit -m "chore(data): update NOAA flood monitor data [skip ci]"
-            git push
-          else
-            echo "No data or state changes to commit."
-          fi
+          git add state.json history.json
+          git commit -m "chore(data): snapshot state and history [skip ci]"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin data
+          rm -rf "$TMP_DIR"
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy-pages:
+    needs: monitor-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
