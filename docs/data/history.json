@@ -1,0 +1,21 @@
+{
+  "updated_at_utc": "2026-12-08T06:52:18Z",
+  "entries": [
+    {
+      "timestamp_utc": "2026-12-08T02:51:32Z",
+      "date_bjt": "2026-12-08 10:51",
+      "ad_index": 31,
+      "level": "YELLOW",
+      "affected_metros": 14,
+      "affected_pop_millions": 53.57
+    },
+    {
+      "timestamp_utc": "2026-12-08T06:52:18Z",
+      "date_bjt": "2026-12-08 14:52",
+      "ad_index": 63,
+      "level": "RED",
+      "affected_metros": 16,
+      "affected_pop_millions": 55.3
+    }
+  ]
+}

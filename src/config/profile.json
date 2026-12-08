@@ -1,0 +1,19 @@
+{
+  "project_title": "美国洪涝与飓风电商广告决策监控",
+  "project_subtitle": "NOAA 一手气象数据驱动 · 适用 Amazon / Walmart / 独立站防汛与应急类目",
+  "platforms": ["Amazon US", "Walmart", "Shopify / 独立站", "Google & Meta Ads"],
+  "product_examples": [
+    "吸水膨胀防洪沙袋 (Water Activated Flood Barriers)",
+    "防水挡板 / 防洪门闸",
+    "家用抽水泵 (Sump Pump)",
+    "防水篷布 / 应急发电机 / 应急储能电源"
+  ],
+  "delivery_lead_days": 2,
+  "golden_window_days": [2, 5],
+  "budget_hints": {
+    "GREEN": "维持日常基础预算与正常竞价，无需额外加投。",
+    "YELLOW": "检查 FBA / WFS / 海外仓库存深度，确认防汛核心词广告组就绪，可小幅提预算 15%–30% 抢占早期搜索流量。",
+    "RED": "核心高人口都市圈进入黄金备货窗口！建议立刻拉升核心词预算与竞价（+50%–150% 视库存而定），同步保持售价稳定防范平台 Price Gouging 审核。"
+  },
+  "enable_price_gouging_notice": true
+}

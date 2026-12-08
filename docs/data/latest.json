@@ -1,0 +1,1271 @@
+{
+  "generated_at_utc": "2026-12-08T06:52:18Z",
+  "generated_at_bjt": "2026-12-08 14:52 (UTC+8)",
+  "generated_at_et": "2026-12-08 01:52 (UTC-5)",
+  "profile": {
+    "project_title": "美国洪涝与飓风电商广告决策监控",
+    "project_subtitle": "NOAA 一手气象数据驱动 · 适用 Amazon / Walmart / 独立站防汛与应急类目",
+    "platforms": [
+      "Amazon US",
+      "Walmart",
+      "Shopify / 独立站",
+      "Google & Meta Ads"
+    ],
+    "product_examples": [
+      "吸水膨胀防洪沙袋 (Water Activated Flood Barriers)",
+      "防水挡板 / 防洪门闸",
+      "家用抽水泵 (Sump Pump)",
+      "防水篷布 / 应急发电机 / 应急储能电源"
+    ],
+    "delivery_lead_days": 2,
+    "golden_window_days": [
+      2,
+      5
+    ],
+    "budget_hints": {
+      "GREEN": "维持日常基础预算与正常竞价，无需额外加投。",
+      "YELLOW": "检查 FBA / WFS / 海外仓库存深度，确认防汛核心词广告组就绪，可小幅提预算 15%–30% 抢占早期搜索流量。",
+      "RED": "核心高人口都市圈进入黄金备货窗口！建议立刻拉升核心词预算与竞价（+50%–150% 视库存而定），同步保持售价稳定防范平台 Price Gouging 审核。"
+    },
+    "enable_price_gouging_notice": true
+  },
+  "project": {
+    "title": "美国洪涝与飓风电商广告决策监控",
+    "subtitle": "NOAA 一手气象数据驱动 · 适用 Amazon / Walmart / 独立站防汛与应急类目",
+    "platforms": [
+      "Amazon US",
+      "Walmart",
+      "Shopify / 独立站",
+      "Google & Meta Ads"
+    ],
+    "product_examples": [
+      "吸水膨胀防洪沙袋 (Water Activated Flood Barriers)",
+      "防水挡板 / 防洪门闸",
+      "家用抽水泵 (Sump Pump)",
+      "防水篷布 / 应急发电机 / 应急储能电源"
+    ],
+    "delivery_lead_days": 2,
+    "golden_window_days": [
+      2,
+      5
+    ]
+  },
+  "signal": {
+    "level": "RED",
+    "label_zh": "红灯 · 黄金窗口高危冲击",
+    "ad_index": 63,
+    "affected_metro_count": 16,
+    "affected_pop_millions": 55.3,
+    "active_storms_count": 0,
+    "peak_window": "Day 3–7 · 河洪与热带中期窗",
+    "tail_only_warning": false,
+    "budget_hint": "核心高人口都市圈进入黄金备货窗口！建议立刻拉升核心词预算与竞价（+50%–150% 视库存而定），同步保持售价稳定防范平台 Price Gouging 审核。",
+    "price_gouging_notice": "合规提醒：灾害预警期间切勿大幅涨价，保持历史稳定售价以防范 Amazon / Walmart 平台 Price Gouging 审核下架。"
+  },
+  "brief": {
+    "headline": "奥兰多满分风险领衔红灯预警，立即提预算抢占黄金防汛窗",
+    "ad_action": "当前广告指数达63（红灯），覆盖16个都市圈及5530万人口。建议在Amazon US、Walmart及Shopify独立站配合Google与Meta Ads立即上调核心防汛词预算与竞价50%至150%（视库存而定）。重点定向奥兰多（风险100）、坦帕湾（54）、西雅图（42）、波特兰（42）及查尔斯顿（36）等高危都市圈，主推吸水膨胀防洪沙袋、防水挡板/防洪门闸、家用抽水泵、防水篷布及应急发电机/储能电源，并核查佛州与美西北仓FBA/WFS库存深度。",
+    "window_analysis": "业务配送提前期为2天，与Day 2–5黄金备货窗口高度契合。Day 1暂无都市圈触发显著信号，可避免临灾空烧广告费；Day 2–5（黄灯，最高风险34）覆盖坦帕湾、新奥尔良及查尔斯顿等9个都市圈，适合即刻放量确保灾前2天送达；峰值落在Day 3–7红灯窗口，奥兰多已触发河流洪水与紧迫洪涝信号，西雅图与波特兰面临2.5英寸累计雨量，需集中核心预算转化；Day 8–14（绿灯，覆盖坦帕湾、诺福克及纽约等12城）用于提前安排远期补货。",
+    "risk_notes": "奥兰多都市圈已出现河流洪水（Occurring）及临近洪涝风险，坦帕湾7天累计雨量达3.0英寸，需防范暴雨积水导致的末端物流履约延误及灾后到货退单风险，投放时应严格结合2天配送周期控制地域定向。同时，灾害预警期间务必遵守平台Price Gouging合规要求，对防洪沙袋、抽水泵及应急电源等商品保持历史稳定售价，切勿大幅涨价，以免触发Amazon或Walmart审核下架。",
+    "noaa_highlights": [
+      "当前活跃热带风暴数量为0，大西洋（6月1日至11月30日）与东太平洋（5月15日至11月30日）飓风季背景下暂无活跃气旋。",
+      "CPC 3-7天与WPC信号显示奥兰多都市圈存在已发生河流洪水及紧迫洪涝威胁，7天累计雨量达2.0英寸，坦帕湾7天累计雨量达3.0英寸。",
+      "WPC延伸期预测指出太平洋短波槽将给美国西北部（西雅图、波特兰7天雨量均达2.5英寸）带来多风及强降水天气。",
+      "墨西哥湾与大西洋水汽回流将向美国东南部及东海岸输送强降雨与沿海低压发展潜势，但系统时间与强度仍存在模式不确定性。",
+      "WPC定量降水讨论提及北部平原至密西西比河上游受夜间低空急流增强影响，存在中尺度对流系统（MCS）发展及强降雨轴线南移信号。"
+    ],
+    "source": "gemini",
+    "model": "gemini-4-hydrogen",
+    "fallback_reason": null
+  },
+  "ai_brief": {
+    "headline": "奥兰多满分风险领衔红灯预警，立即提预算抢占黄金防汛窗",
+    "ad_action": "当前广告指数达63（红灯），覆盖16个都市圈及5530万人口。建议在Amazon US、Walmart及Shopify独立站配合Google与Meta Ads立即上调核心防汛词预算与竞价50%至150%（视库存而定）。重点定向奥兰多（风险100）、坦帕湾（54）、西雅图（42）、波特兰（42）及查尔斯顿（36）等高危都市圈，主推吸水膨胀防洪沙袋、防水挡板/防洪门闸、家用抽水泵、防水篷布及应急发电机/储能电源，并核查佛州与美西北仓FBA/WFS库存深度。",
+    "window_analysis": "业务配送提前期为2天，与Day 2–5黄金备货窗口高度契合。Day 1暂无都市圈触发显著信号，可避免临灾空烧广告费；Day 2–5（黄灯，最高风险34）覆盖坦帕湾、新奥尔良及查尔斯顿等9个都市圈，适合即刻放量确保灾前2天送达；峰值落在Day 3–7红灯窗口，奥兰多已触发河流洪水与紧迫洪涝信号，西雅图与波特兰面临2.5英寸累计雨量，需集中核心预算转化；Day 8–14（绿灯，覆盖坦帕湾、诺福克及纽约等12城）用于提前安排远期补货。",
+    "risk_notes": "奥兰多都市圈已出现河流洪水（Occurring）及临近洪涝风险，坦帕湾7天累计雨量达3.0英寸，需防范暴雨积水导致的末端物流履约延误及灾后到货退单风险，投放时应严格结合2天配送周期控制地域定向。同时，灾害预警期间务必遵守平台Price Gouging合规要求，对防洪沙袋、抽水泵及应急电源等商品保持历史稳定售价，切勿大幅涨价，以免触发Amazon或Walmart审核下架。",
+    "noaa_highlights": [
+      "当前活跃热带风暴数量为0，大西洋（6月1日至11月30日）与东太平洋（5月15日至11月30日）飓风季背景下暂无活跃气旋。",
+      "CPC 3-7天与WPC信号显示奥兰多都市圈存在已发生河流洪水及紧迫洪涝威胁，7天累计雨量达2.0英寸，坦帕湾7天累计雨量达3.0英寸。",
+      "WPC延伸期预测指出太平洋短波槽将给美国西北部（西雅图、波特兰7天雨量均达2.5英寸）带来多风及强降水天气。",
+      "墨西哥湾与大西洋水汽回流将向美国东南部及东海岸输送强降雨与沿海低压发展潜势，但系统时间与强度仍存在模式不确定性。",
+      "WPC定量降水讨论提及北部平原至密西西比河上游受夜间低空急流增强影响，存在中尺度对流系统（MCS）发展及强降雨轴线南移信号。"
+    ],
+    "source": "gemini",
+    "model": "gemini-4-hydrogen",
+    "fallback_reason": null
+  },
+  "timeline": [
+    {
+      "id": "day_1",
+      "title": "Day 1 · 临灾/已发生期",
+      "subtitle": "配送周期 2 天：仅命中此窗谨防尾声空烧广告费",
+      "level": "GREEN",
+      "max_risk": 0,
+      "summary": "该时间窗口暂无都市圈触发显著气象信号。",
+      "top_metros": []
+    },
+    {
+      "id": "day_2_5",
+      "title": "Day 2–5 · 黄金广告备货窗口",
+      "subtitle": "防汛需求爆发且快递可赶在灾害前送达的核心放量窗口",
+      "level": "YELLOW",
+      "max_risk": 34,
+      "summary": "覆盖 9 个都市圈，最高风险 34/100；重点关注 坦帕湾都市圈(34)、新奥尔良都市圈(17)、查尔斯顿都市圈(16)。",
+      "top_metros": [
+        {
+          "id": "tampa_fl",
+          "name_zh": "坦帕湾都市圈",
+          "state": "FL",
+          "score": 34,
+          "pop_millions": 3.3
+        },
+        {
+          "id": "new_orleans_la",
+          "name_zh": "新奥尔良都市圈",
+          "state": "LA",
+          "score": 17,
+          "pop_millions": 1.3
+        },
+        {
+          "id": "charleston_sc",
+          "name_zh": "查尔斯顿都市圈",
+          "state": "SC",
+          "score": 16,
+          "pop_millions": 0.85
+        },
+        {
+          "id": "mobile_al",
+          "name_zh": "莫比尔都市圈",
+          "state": "AL",
+          "score": 16,
+          "pop_millions": 0.43
+        },
+        {
+          "id": "savannah_ga",
+          "name_zh": "萨凡纳都市圈",
+          "state": "GA",
+          "score": 16,
+          "pop_millions": 0.42
+        }
+      ]
+    },
+    {
+      "id": "day_3_7",
+      "title": "Day 3–7 · 河洪与热带中期窗",
+      "subtitle": "CPC 洪涝倾向、显著河流洪水及热带扰动生成期",
+      "level": "RED",
+      "max_risk": 100,
+      "summary": "覆盖 3 个都市圈，最高风险 100/100；重点关注 奥兰多都市圈(100)、西雅图都市圈(28)、波特兰都市圈(28)。",
+      "top_metros": [
+        {
+          "id": "orlando_fl",
+          "name_zh": "奥兰多都市圈",
+          "state": "FL",
+          "score": 100,
+          "pop_millions": 2.8
+        },
+        {
+          "id": "seattle_wa",
+          "name_zh": "西雅图都市圈",
+          "state": "WA",
+          "score": 28,
+          "pop_millions": 4.0
+        },
+        {
+          "id": "portland_or",
+          "name_zh": "波特兰都市圈",
+          "state": "OR",
+          "score": 28,
+          "pop_millions": 2.5
+        }
+      ]
+    },
+    {
+      "id": "day_8_14",
+      "title": "Day 8–14 · 远期强降水雷达",
+      "subtitle": "提前检查 FBA/WFS 补货与备货库存深度",
+      "level": "GREEN",
+      "max_risk": 20,
+      "summary": "覆盖 12 个都市圈，最高风险 20/100；重点关注 坦帕湾都市圈(20)、诺福克-弗吉尼亚海滩都市圈(20)、查尔斯顿都市圈(20)。",
+      "top_metros": [
+        {
+          "id": "tampa_fl",
+          "name_zh": "坦帕湾都市圈",
+          "state": "FL",
+          "score": 20,
+          "pop_millions": 3.3
+        },
+        {
+          "id": "norfolk_va",
+          "name_zh": "诺福克-弗吉尼亚海滩都市圈",
+          "state": "VA",
+          "score": 20,
+          "pop_millions": 1.8
+        },
+        {
+          "id": "charleston_sc",
+          "name_zh": "查尔斯顿都市圈",
+          "state": "SC",
+          "score": 20,
+          "pop_millions": 0.85
+        },
+        {
+          "id": "savannah_ga",
+          "name_zh": "萨凡纳都市圈",
+          "state": "GA",
+          "score": 20,
+          "pop_millions": 0.42
+        },
+        {
+          "id": "new_york_ny",
+          "name_zh": "纽约大都会区",
+          "state": "NY",
+          "score": 19,
+          "pop_millions": 19.6
+        }
+      ]
+    }
+  ],
+  "metros": [
+    {
+      "id": "orlando_fl",
+      "name_zh": "奥兰多都市圈",
+      "name_en": "Orlando, FL",
+      "state": "FL",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 28.5383,
+      "lon": -81.3792,
+      "pop_millions": 2.8,
+      "score": 100,
+      "level": "RED",
+      "tail_warning": false,
+      "max_qpf_7d_in": 2.0,
+      "signals": [
+        {
+          "source": "cpc_3_7",
+          "label": "CPC 3-7天: Flooding Occurring or Imminent",
+          "points": 55,
+          "in_golden_window": true
+        },
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        },
+        {
+          "source": "river_flood",
+          "label": "WPC 河流洪水: Occurring",
+          "points": 40,
+          "in_golden_window": true
+        },
+        {
+          "source": "wpc_qpf_7d",
+          "label": "WPC 7天累计雨量 2.0 英寸",
+          "points": 12,
+          "in_golden_window": true
+        }
+      ]
+    },
+    {
+      "id": "tampa_fl",
+      "name_zh": "坦帕湾都市圈",
+      "name_en": "Tampa, FL",
+      "state": "FL",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 27.9506,
+      "lon": -82.4572,
+      "pop_millions": 3.3,
+      "score": 54,
+      "level": "YELLOW",
+      "tail_warning": false,
+      "max_qpf_7d_in": 3.0,
+      "signals": [
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        },
+        {
+          "source": "wpc_qpf_7d",
+          "label": "WPC 7天累计雨量 3.0 英寸",
+          "points": 25,
+          "in_golden_window": true
+        }
+      ]
+    },
+    {
+      "id": "seattle_wa",
+      "name_zh": "西雅图都市圈",
+      "name_en": "Seattle, WA",
+      "state": "WA",
+      "region": "west_coast",
+      "region_zh": "西海岸大气河流带",
+      "lat": 47.6062,
+      "lon": -122.3321,
+      "pop_millions": 4.0,
+      "score": 42,
+      "level": "YELLOW",
+      "tail_warning": false,
+      "max_qpf_7d_in": 2.5,
+      "signals": [
+        {
+          "source": "cpc_3_7",
+          "label": "CPC 3-7天: Heavy Precipitation",
+          "points": 22,
+          "in_golden_window": true
+        },
+        {
+          "source": "wpc_qpf_7d",
+          "label": "WPC 7天累计雨量 2.5 英寸",
+          "points": 12,
+          "in_golden_window": true
+        }
+      ]
+    },
+    {
+      "id": "portland_or",
+      "name_zh": "波特兰都市圈",
+      "name_en": "Portland, OR",
+      "state": "OR",
+      "region": "west_coast",
+      "region_zh": "西海岸大气河流带",
+      "lat": 45.5152,
+      "lon": -122.6784,
+      "pop_millions": 2.5,
+      "score": 42,
+      "level": "YELLOW",
+      "tail_warning": false,
+      "max_qpf_7d_in": 2.5,
+      "signals": [
+        {
+          "source": "cpc_3_7",
+          "label": "CPC 3-7天: Heavy Precipitation",
+          "points": 22,
+          "in_golden_window": true
+        },
+        {
+          "source": "wpc_qpf_7d",
+          "label": "WPC 7天累计雨量 2.5 英寸",
+          "points": 12,
+          "in_golden_window": true
+        }
+      ]
+    },
+    {
+      "id": "charleston_sc",
+      "name_zh": "查尔斯顿都市圈",
+      "name_en": "Charleston, SC",
+      "state": "SC",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 32.7765,
+      "lon": -79.9311,
+      "pop_millions": 0.85,
+      "score": 36,
+      "level": "YELLOW",
+      "tail_warning": false,
+      "max_qpf_7d_in": 2.0,
+      "signals": [
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        },
+        {
+          "source": "wpc_qpf_7d",
+          "label": "WPC 7天累计雨量 2.0 英寸",
+          "points": 12,
+          "in_golden_window": true
+        }
+      ]
+    },
+    {
+      "id": "savannah_ga",
+      "name_zh": "萨凡纳都市圈",
+      "name_en": "Savannah, GA",
+      "state": "GA",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 32.0809,
+      "lon": -81.0912,
+      "pop_millions": 0.42,
+      "score": 35,
+      "level": "YELLOW",
+      "tail_warning": false,
+      "max_qpf_7d_in": 2.0,
+      "signals": [
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        },
+        {
+          "source": "wpc_qpf_7d",
+          "label": "WPC 7天累计雨量 2.0 英寸",
+          "points": 12,
+          "in_golden_window": true
+        }
+      ]
+    },
+    {
+      "id": "jacksonville_fl",
+      "name_zh": "杰克逊维尔都市圈",
+      "name_en": "Jacksonville, FL",
+      "state": "FL",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 30.3322,
+      "lon": -81.6557,
+      "pop_millions": 1.7,
+      "score": 34,
+      "level": "YELLOW",
+      "tail_warning": false,
+      "max_qpf_7d_in": 2.5,
+      "signals": [
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        },
+        {
+          "source": "wpc_qpf_7d",
+          "label": "WPC 7天累计雨量 2.5 英寸",
+          "points": 12,
+          "in_golden_window": true
+        }
+      ]
+    },
+    {
+      "id": "norfolk_va",
+      "name_zh": "诺福克-弗吉尼亚海滩都市圈",
+      "name_en": "Norfolk / Virginia Beach, VA",
+      "state": "VA",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 36.8508,
+      "lon": -76.2859,
+      "pop_millions": 1.8,
+      "score": 20,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": [
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        }
+      ]
+    },
+    {
+      "id": "new_york_ny",
+      "name_zh": "纽约大都会区",
+      "name_en": "New York Metro, NY/NJ",
+      "state": "NY",
+      "region": "northeast",
+      "region_zh": "东北部超级人口带",
+      "lat": 40.7128,
+      "lon": -74.006,
+      "pop_millions": 19.6,
+      "score": 19,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": [
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        }
+      ]
+    },
+    {
+      "id": "philadelphia_pa",
+      "name_zh": "费城都市圈",
+      "name_en": "Philadelphia, PA",
+      "state": "PA",
+      "region": "northeast",
+      "region_zh": "东北部超级人口带",
+      "lat": 39.9526,
+      "lon": -75.1652,
+      "pop_millions": 6.2,
+      "score": 18,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": [
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        }
+      ]
+    },
+    {
+      "id": "boston_ma",
+      "name_zh": "波士顿都市圈",
+      "name_en": "Boston, MA",
+      "state": "MA",
+      "region": "northeast",
+      "region_zh": "东北部超级人口带",
+      "lat": 42.3601,
+      "lon": -71.0589,
+      "pop_millions": 4.9,
+      "score": 18,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": [
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        }
+      ]
+    },
+    {
+      "id": "baltimore_md",
+      "name_zh": "巴尔的摩都市圈",
+      "name_en": "Baltimore, MD",
+      "state": "MD",
+      "region": "northeast",
+      "region_zh": "东北部超级人口带",
+      "lat": 39.2904,
+      "lon": -76.6122,
+      "pop_millions": 2.8,
+      "score": 18,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": [
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        }
+      ]
+    },
+    {
+      "id": "raleigh_nc",
+      "name_zh": "罗利-达勒姆都市圈",
+      "name_en": "Raleigh, NC",
+      "state": "NC",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 35.7796,
+      "lon": -78.6382,
+      "pop_millions": 1.5,
+      "score": 17,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": [
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        }
+      ]
+    },
+    {
+      "id": "new_orleans_la",
+      "name_zh": "新奥尔良都市圈",
+      "name_en": "New Orleans, LA",
+      "state": "LA",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 29.9511,
+      "lon": -90.0715,
+      "pop_millions": 1.3,
+      "score": 17,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 2.0,
+      "signals": [
+        {
+          "source": "wpc_qpf_7d",
+          "label": "WPC 7天累计雨量 2.0 英寸",
+          "points": 12,
+          "in_golden_window": true
+        }
+      ]
+    },
+    {
+      "id": "hartford_ct",
+      "name_zh": "哈特福德都市圈",
+      "name_en": "Hartford, CT",
+      "state": "CT",
+      "region": "northeast",
+      "region_zh": "东北部超级人口带",
+      "lat": 41.7658,
+      "lon": -72.6734,
+      "pop_millions": 1.2,
+      "score": 17,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": [
+        {
+          "source": "cpc_8_14",
+          "label": "CPC 8-14天: Heavy Precipitation",
+          "points": 15,
+          "in_golden_window": false
+        }
+      ]
+    },
+    {
+      "id": "mobile_al",
+      "name_zh": "莫比尔都市圈",
+      "name_en": "Mobile, AL",
+      "state": "AL",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 30.6954,
+      "lon": -88.0399,
+      "pop_millions": 0.43,
+      "score": 16,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 2.0,
+      "signals": [
+        {
+          "source": "wpc_qpf_7d",
+          "label": "WPC 7天累计雨量 2.0 英寸",
+          "points": 12,
+          "in_golden_window": true
+        }
+      ]
+    },
+    {
+      "id": "los_angeles_ca",
+      "name_zh": "洛杉矶都市圈",
+      "name_en": "Los Angeles, CA",
+      "state": "CA",
+      "region": "west_coast",
+      "region_zh": "西海岸大气河流带",
+      "lat": 34.0522,
+      "lon": -118.2437,
+      "pop_millions": 12.9,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "chicago_il",
+      "name_zh": "芝加哥都市圈",
+      "name_en": "Chicago, IL",
+      "state": "IL",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 41.8781,
+      "lon": -87.6298,
+      "pop_millions": 9.4,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "dallas_tx",
+      "name_zh": "达拉斯-沃思堡都市圈",
+      "name_en": "Dallas-Fort Worth, TX",
+      "state": "TX",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 32.7767,
+      "lon": -96.797,
+      "pop_millions": 8.0,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "houston_tx",
+      "name_zh": "休斯顿都市圈",
+      "name_en": "Houston, TX",
+      "state": "TX",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 29.7604,
+      "lon": -95.3698,
+      "pop_millions": 7.3,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "washington_dc",
+      "name_zh": "华盛顿特区都市圈",
+      "name_en": "Washington, DC",
+      "state": "DC",
+      "region": "northeast",
+      "region_zh": "东北部超级人口带",
+      "lat": 38.9072,
+      "lon": -77.0369,
+      "pop_millions": 6.4,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "atlanta_ga",
+      "name_zh": "亚特兰大都市圈",
+      "name_en": "Atlanta, GA",
+      "state": "GA",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 33.749,
+      "lon": -84.388,
+      "pop_millions": 6.2,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "miami_fl",
+      "name_zh": "迈阿密都市圈",
+      "name_en": "Miami, FL",
+      "state": "FL",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 25.7617,
+      "lon": -80.1918,
+      "pop_millions": 6.1,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "phoenix_az",
+      "name_zh": "菲尼克斯都市圈",
+      "name_en": "Phoenix, AZ",
+      "state": "AZ",
+      "region": "other",
+      "region_zh": "西部内陆都市圈",
+      "lat": 33.4484,
+      "lon": -112.074,
+      "pop_millions": 5.0,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "san_francisco_ca",
+      "name_zh": "旧金山湾区",
+      "name_en": "San Francisco Bay Area, CA",
+      "state": "CA",
+      "region": "west_coast",
+      "region_zh": "西海岸大气河流带",
+      "lat": 37.7749,
+      "lon": -122.4194,
+      "pop_millions": 4.6,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "detroit_mi",
+      "name_zh": "底特律都市圈",
+      "name_en": "Detroit, MI",
+      "state": "MI",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 42.3314,
+      "lon": -83.0458,
+      "pop_millions": 4.3,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "minneapolis_mn",
+      "name_zh": "明尼阿波利斯-圣保罗都市圈",
+      "name_en": "Minneapolis-St. Paul, MN",
+      "state": "MN",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 44.9778,
+      "lon": -93.265,
+      "pop_millions": 3.7,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "san_diego_ca",
+      "name_zh": "圣地亚哥都市圈",
+      "name_en": "San Diego, CA",
+      "state": "CA",
+      "region": "west_coast",
+      "region_zh": "西海岸大气河流带",
+      "lat": 32.7157,
+      "lon": -117.1611,
+      "pop_millions": 3.3,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "denver_co",
+      "name_zh": "丹佛都市圈",
+      "name_en": "Denver, CO",
+      "state": "CO",
+      "region": "other",
+      "region_zh": "西部内陆都市圈",
+      "lat": 39.7392,
+      "lon": -104.9903,
+      "pop_millions": 3.0,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "charlotte_nc",
+      "name_zh": "夏洛特都市圈",
+      "name_en": "Charlotte, NC",
+      "state": "NC",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 35.2271,
+      "lon": -80.8431,
+      "pop_millions": 2.8,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "st_louis_mo",
+      "name_zh": "圣路易斯都市圈",
+      "name_en": "St. Louis, MO",
+      "state": "MO",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 38.627,
+      "lon": -90.1994,
+      "pop_millions": 2.8,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "san_antonio_tx",
+      "name_zh": "圣安东尼奥都市圈",
+      "name_en": "San Antonio, TX",
+      "state": "TX",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 29.4241,
+      "lon": -98.4936,
+      "pop_millions": 2.7,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "austin_tx",
+      "name_zh": "奥斯汀都市圈",
+      "name_en": "Austin, TX",
+      "state": "TX",
+      "region": "gulf_southeast",
+      "region_zh": "墨西哥湾与东南飓风带",
+      "lat": 30.2672,
+      "lon": -97.7431,
+      "pop_millions": 2.4,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "pittsburgh_pa",
+      "name_zh": "匹兹堡都市圈",
+      "name_en": "Pittsburgh, PA",
+      "state": "PA",
+      "region": "northeast",
+      "region_zh": "东北部超级人口带",
+      "lat": 40.4406,
+      "lon": -79.9959,
+      "pop_millions": 2.4,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "sacramento_ca",
+      "name_zh": "萨克拉门托都市圈",
+      "name_en": "Sacramento, CA",
+      "state": "CA",
+      "region": "west_coast",
+      "region_zh": "西海岸大气河流带",
+      "lat": 38.5816,
+      "lon": -121.4944,
+      "pop_millions": 2.4,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "cincinnati_oh",
+      "name_zh": "辛辛那提都市圈",
+      "name_en": "Cincinnati, OH",
+      "state": "OH",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 39.1031,
+      "lon": -84.512,
+      "pop_millions": 2.3,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "las_vegas_nv",
+      "name_zh": "拉斯维加斯都市圈",
+      "name_en": "Las Vegas, NV",
+      "state": "NV",
+      "region": "other",
+      "region_zh": "西部内陆都市圈",
+      "lat": 36.1699,
+      "lon": -115.1398,
+      "pop_millions": 2.3,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "columbus_oh",
+      "name_zh": "哥伦布都市圈",
+      "name_en": "Columbus, OH",
+      "state": "OH",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "pop_millions": 2.2,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "kansas_city_mo",
+      "name_zh": "堪萨斯城都市圈",
+      "name_en": "Kansas City, MO",
+      "state": "MO",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 39.0997,
+      "lon": -94.5786,
+      "pop_millions": 2.2,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "nashville_tn",
+      "name_zh": "纳什维尔都市圈",
+      "name_en": "Nashville, TN",
+      "state": "TN",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 36.1627,
+      "lon": -86.7816,
+      "pop_millions": 2.1,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "indianapolis_in",
+      "name_zh": "印第安纳波利斯都市圈",
+      "name_en": "Indianapolis, IN",
+      "state": "IN",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 39.7684,
+      "lon": -86.1581,
+      "pop_millions": 2.1,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "milwaukee_wi",
+      "name_zh": "密尔沃基都市圈",
+      "name_en": "Milwaukee, WI",
+      "state": "WI",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 43.0389,
+      "lon": -87.9065,
+      "pop_millions": 1.6,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "louisville_ky",
+      "name_zh": "路易斯维尔都市圈",
+      "name_en": "Louisville, KY",
+      "state": "KY",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 38.2527,
+      "lon": -85.7585,
+      "pop_millions": 1.4,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "memphis_tn",
+      "name_zh": "孟菲斯都市圈",
+      "name_en": "Memphis, TN",
+      "state": "TN",
+      "region": "midwest_river",
+      "region_zh": "中西部与河流流域带",
+      "lat": 35.1495,
+      "lon": -90.049,
+      "pop_millions": 1.3,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    },
+    {
+      "id": "salt_lake_city_ut",
+      "name_zh": "盐湖城都市圈",
+      "name_en": "Salt Lake City, UT",
+      "state": "UT",
+      "region": "other",
+      "region_zh": "西部内陆都市圈",
+      "lat": 40.7608,
+      "lon": -111.891,
+      "pop_millions": 1.3,
+      "score": 0,
+      "level": "GREEN",
+      "tail_warning": false,
+      "max_qpf_7d_in": 0.0,
+      "signals": []
+    }
+  ],
+  "active_storms": [],
+  "summary": {
+    "total_metros": 45,
+    "affected_metros_count": 16,
+    "affected_pop_millions": 55.3
+  },
+  "discussions": {
+    "wpc_qpf": "Quantitative Precipitation Forecast Discussion\nNWS Weather Prediction Center College Park MD\n532 AM EDT Tue Jun 05 2018\n\nFinal Day 1, Day 2 and Day 3 QPF Discussion\nValid Jun 05/1200 UTC thru Jun 08/1200 UTC\nReference AWIPS Graphics under...Precip Accum - 24hr\n\nDay 1\n\n...Northern Plains - Upper Mississippi Valley...\n\nUpper ridge axis pushes east of the northern Plains and Upper MS\nValley region Tue night. In its wake, an uptick in broad scale\nupper forcing (divergence aloft) will ensue, and get a\nconsiderable boost within the right entrance region of an upper\nlevel jet streak traversing southern Ontario. Meanwhile, the\nincreasing (and veering) nocturnal LLJ will lead to rapid\nlow-level moisture/theta e transport ahead of a sharpening frontal\nzone. Both synoptic and thermodynamic indicators give credence to\nthe the multi-model signal of a developing MCS overnight along the\n\"ring of fire\", though as is typical, the model solutions are not\nwell clustered with respect to the details in terms of MCS track\nand thus axis of heaviest rainfall. WPC did nudge the QPF axis a\nlittle father south from the previous forecast -- essentially in\nline with the blend of the WRF-ARW, ARW2, and NSSL-WRF (all of\nwhich aligned reasonably well, while the NAM CONUS Nest, WRF-NMMB,\nNBM, and global guidance were farther north. Despite the fairly\nvigorous mid-level cap, based on climo like the aforementioned\nhigh-res depiction of the heavy rainfall footprint farther south,\nalong and north of the surface boundary where the coupling of\nrobust deep-layer elevated instability and moisture transport will\nbe maximized north-northeast of the 700 mb +12C isotherm. Also\nsupporting a more southern solution of the MCS track/heaviest QPF\nwould be the degree of southward propagation overnight, as the\ns=sw LLJ b",
+    "wpc_extended": "Extended Forecast Discussion\nNWS Weather Prediction Center College Park MD\n313 PM EST Mon Dec 7 2026\n\nValid 12Z Thu Dec 10 2026 - 12Z Mon Dec 14 2026\n\n...Northwest U.S. and Southeast/East Coast Storm Threats...\n\n...Pattern Overview and Guidance/Predictability Assessment...\n\nGuidance features multiple shortwave troughs progressing inland\nacross the western U.S. and southern Canada that translate\ndownstream over central to eastern North America. A series of\nPacific troughs will bring unsettled/windy weather across the\nNorthwest U.S. and into the Intermountain West/Rockies. Shortwave\nenergies working downstream into the Lower 48 will interact with\nincreasing lead moisture return from the Gulf and Atlantic into the\nSoutheast U.S. for heavy rain threats into next weekend. Induced\nstorm developments over the Southeast and subsequent coastal low\npotentials would bring enhanced winds/surf and precipitation up the\nEast Coast late this week and potentially in some form early next\nweek.\n\nModels remain reasonably well clustered on the above pattern, but\noffer continued uncertainty in the timing and strength of\nindividual systems. The GFS was an outlier with a much closer and\nstronger low off the Northeast coast on Friday, but the 12z run\ntoday came in farther offshore (though still a bit faster than\nconsensus). Shortwave into the West late week will deepen over the\nCentral U.S. early next week, with some uncertainty on the timing\nof embedded energy streams. WPC preferred a general model\ncompromise (with slight weighting on the ECMWF) for the first half\nof the period, increasing ensemble mean contributions by the second\nhalf to account for increasing uncertainty in the guidance.\n\n...Weather/Hazards Highlights...\n\nIt generally remains the case that a series of dynamic Pacific\nsystems",
+    "nhc_summary": "[Atlantic] The Atlantic hurricane season runs from June 1st through November 30th.: The Atlantic hurricane season runs from June 1st through November 30th.\n[East Pacific] The Eastern North Pacific hurricane season runs from May 15th through November 30th.: The Eastern North Pacific hurricane season runs from May 15th through November 30th."
+  },
+  "source_health": [
+    {
+      "id": "wpc_ero_d1",
+      "name": "WPC Excessive Rainfall Day 1",
+      "ok": true,
+      "feature_count": 0,
+      "error": null
+    },
+    {
+      "id": "wpc_ero_d2",
+      "name": "WPC Excessive Rainfall Day 2",
+      "ok": true,
+      "feature_count": 0,
+      "error": null
+    },
+    {
+      "id": "wpc_ero_d3",
+      "name": "WPC Excessive Rainfall Day 3",
+      "ok": true,
+      "feature_count": 1,
+      "error": null
+    },
+    {
+      "id": "wpc_ero_d4",
+      "name": "WPC Excessive Rainfall Day 4",
+      "ok": true,
+      "feature_count": 1,
+      "error": null
+    },
+    {
+      "id": "wpc_ero_d5",
+      "name": "WPC Excessive Rainfall Day 5",
+      "ok": true,
+      "feature_count": 0,
+      "error": null
+    },
+    {
+      "id": "cpc_3_7",
+      "name": "CPC 3-7 Day Hazards",
+      "ok": true,
+      "feature_count": 3,
+      "error": null
+    },
+    {
+      "id": "cpc_8_14",
+      "name": "CPC 8-14 Day Hazards",
+      "ok": true,
+      "feature_count": 1,
+      "error": null
+    },
+    {
+      "id": "river_flood",
+      "name": "WPC Significant River Flood Outlook",
+      "ok": true,
+      "feature_count": 2,
+      "error": null
+    },
+    {
+      "id": "wpc_qpf_7d",
+      "name": "WPC 7-Day QPF (>=2in)",
+      "ok": true,
+      "feature_count": 7,
+      "error": null
+    },
+    {
+      "id": "nhc_current_storms",
+      "name": "NHC Active Storms",
+      "ok": true,
+      "feature_count": 0,
+      "error": null
+    },
+    {
+      "id": "nhc_dev_7d",
+      "name": "NHC 7-Day Development Area",
+      "ok": true,
+      "feature_count": 0,
+      "error": null
+    },
+    {
+      "id": "nhc_cones_tracks",
+      "name": "NHC Storm Cones & Tracks",
+      "ok": true,
+      "feature_count": 0,
+      "error": null
+    },
+    {
+      "id": "nws_alerts",
+      "name": "NWS Active Flood/Tropical Alerts",
+      "ok": true,
+      "feature_count": 22,
+      "error": null
+    },
+    {
+      "id": "nhc_rss_at",
+      "name": "NHC Atlantic RSS",
+      "ok": true,
+      "feature_count": 1,
+      "error": null
+    },
+    {
+      "id": "nhc_rss_ep",
+      "name": "NHC East Pacific RSS",
+      "ok": true,
+      "feature_count": 1,
+      "error": null
+    },
+    {
+      "id": "wpc_disc_qpf",
+      "name": "WPC QPF Discussion",
+      "ok": true,
+      "feature_count": 1,
+      "error": null
+    },
+    {
+      "id": "wpc_disc_ext",
+      "name": "WPC Extended Discussion",
+      "ok": true,
+      "feature_count": 1,
+      "error": null
+    }
+  ],
+  "official_links": [
+    {
+      "name": "WPC 1–5天强降雨 (ERO)",
+      "label": "WPC 1–5天强降雨 (ERO)",
+      "url": "https://www.wpc.ncep.noaa.gov/qpf/ero.php?opt=ind"
+    },
+    {
+      "name": "WPC 3–7天全美灾害展望",
+      "label": "WPC 3–7天全美灾害展望",
+      "url": "https://www.wpc.ncep.noaa.gov/threats/threats.php"
+    },
+    {
+      "name": "NHC 国家飓风中心 7天展望",
+      "label": "NHC 国家飓风中心 7天展望",
+      "url": "https://www.nhc.noaa.gov/"
+    },
+    {
+      "name": "CPC 8–14天灾害展望",
+      "label": "CPC 8–14天灾害展望",
+      "url": "https://www.cpc.ncep.noaa.gov/products/predictions/threats/threats.php"
+    }
+  ]
+}
