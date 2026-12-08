@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-08T06:52:18Z",
+  "updated_at_utc": "2026-12-08T07:19:04Z",
   "entries": [
     {
       "timestamp_utc": "2026-12-08T02:51:32Z",
@@ -12,6 +12,14 @@
     {
       "timestamp_utc": "2026-12-08T06:52:18Z",
       "date_bjt": "2026-12-08 14:52",
+      "ad_index": 63,
+      "level": "RED",
+      "affected_metros": 16,
+      "affected_pop_millions": 55.3
+    },
+    {
+      "timestamp_utc": "2026-12-08T07:19:04Z",
+      "date_bjt": "2026-12-08 15:19",
       "ad_index": 63,
       "level": "RED",
       "affected_metros": 16,
