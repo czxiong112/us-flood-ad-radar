@@ -1,0 +1,77 @@
+{
+  "updated_at_utc": "2026-12-12T05:58:48Z",
+  "entries": [
+    {
+      "timestamp_utc": "2026-12-08T02:51:32Z",
+      "date_bjt": "2026-12-08 10:51",
+      "ad_index": 31,
+      "level": "YELLOW",
+      "affected_metros": 14,
+      "affected_pop_millions": 53.57
+    },
+    {
+      "timestamp_utc": "2026-12-08T06:52:18Z",
+      "date_bjt": "2026-12-08 14:52",
+      "ad_index": 63,
+      "level": "RED",
+      "affected_metros": 16,
+      "affected_pop_millions": 55.3
+    },
+    {
+      "timestamp_utc": "2026-12-08T09:38:55Z",
+      "date_bjt": "2026-12-08 17:38",
+      "ad_index": 63,
+      "level": "RED",
+      "affected_metros": 16,
+      "affected_pop_millions": 55.3
+    },
+    {
+      "timestamp_utc": "2026-12-08T09:55:15Z",
+      "date_bjt": "2026-12-08 17:55",
+      "ad_index": 63,
+      "level": "RED",
+      "affected_metros": 16,
+      "affected_pop_millions": 55.3
+    },
+    {
+      "timestamp_utc": "2026-12-08T23:38:41Z",
+      "date_bjt": "2026-12-09 07:38",
+      "ad_index": 74,
+      "level": "RED",
+      "affected_metros": 13,
+      "affected_pop_millions": 32.2
+    },
+    {
+      "timestamp_utc": "2026-12-09T11:43:47Z",
+      "date_bjt": "2026-12-09 19:43",
+      "ad_index": 64,
+      "level": "RED",
+      "affected_metros": 9,
+      "affected_pop_millions": 17.3
+    },
+    {
+      "timestamp_utc": "2026-12-10T03:23:35Z",
+      "date_bjt": "2026-12-10 11:23",
+      "ad_index": 84,
+      "level": "RED",
+      "affected_metros": 18,
+      "affected_pop_millions": 67.8
+    },
+    {
+      "timestamp_utc": "2026-12-11T05:59:43Z",
+      "date_bjt": "2026-12-11 13:59",
+      "ad_index": 89,
+      "level": "RED",
+      "affected_metros": 18,
+      "affected_pop_millions": 67.8
+    },
+    {
+      "timestamp_utc": "2026-12-12T05:58:48Z",
+      "date_bjt": "2026-12-12 13:58",
+      "ad_index": 90,
+      "level": "RED",
+      "affected_metros": 22,
+      "affected_pop_millions": 79.6
+    }
+  ]
+}
